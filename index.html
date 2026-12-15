@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SportHaus — ระบบบริหารจัดการร้านอุปกรณ์กีฬาครบวงจร</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Prompt', sans-serif; }
+    .fade-in { animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 max-w-sm"></div>
+
+  <!-- Payment Gateway Modal (External Entity: ธนาคาร / ระบบชำระเงิน) -->
+  <div id="paymentModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 fade-in">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <div>
+          <span class="text-xs font-bold text-sky-600 uppercase">External Entity: ธนาคาร / ระบบชำระเงิน</span>
+          <h3 class="text-lg font-bold text-slate-800">ยืนยันการชำระเงิน</h3>
+        </div>
+        <button onclick="closePaymentModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <div id="paymentModalBody" class="space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Main App Container -->
+  <div id="root" class="flex-grow flex flex-col"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA STORES (D1 - D6) & USER ACCOUNTS (AUTHENTICATION)
+    // =========================================================================
+    const INITIAL_DB = {
+      // บัญชีผู้ใช้งานระบบ (ลูกค้าหน้าบ้าน + พนักงานหลังบ้านตาม External Entities)
+      users: [
+        { username: 'somchai', password: '1234', role: 'customer', memberId: 'M001', fullName: 'สมชาย รักกีฬา', position: 'ลูกค้าสมาชิก (หน้าบ้าน)' },
+        { username: 'wipada', password: '1234', role: 'customer', memberId: 'M002', fullName: 'วิภาดา สายวิ่ง', position: 'ลูกค้าสมาชิก (หน้าบ้าน)' },
+        { username: 'cashier', password: '1234', role: 'cashier', staffId: 'STF-01', fullName: 'กานดา ใจดี', position: 'พนักงานขายและแคชเชียร์' },
+        { username: 'warehouse', password: '1234', role: 'warehouse', staffId: 'STF-02', fullName: 'ธนากร ช่างซ่อม', position: 'เจ้าหน้าที่คลังและซ่อมบำรุง' },
+        { username: 'manager', password: '1234', role: 'manager', staffId: 'MGR-01', fullName: 'วรพล ผู้จัดการ', position: 'ผู้จัดการร้าน / เจ้าของร้าน' }
+      ],
+      // D1: ข้อมูลสมาชิก
+      D1_members: [
+        { id: 'M001', username: 'somchai', name: 'สมชาย รักกีฬา', phone: '081-234-5678', email: 'somchai@email.com', tier: 'Gold', points: 450, totalSpent: 12500 },
+        { id: 'M002', username: 'wipada', name: 'วิภาดา สายวิ่ง', phone: '089-876-5432', email: 'wipada@email.com', tier: 'Silver', points: 180, totalSpent: 4800 }
+      ],
+      // D2: ข้อมูลสินค้าและสต็อก
+      D2_products: [
+        { id: 'P001', barcode: '8851001', name: 'รองเท้าวิ่ง Carbon Pro X', category: 'รองเท้ากีฬา', price: 4500, stock: 12, minStock: 5, rentable: false, rentRate: 0, status: 'พร้อมจำหน่าย', img: '👟' },
+        { id: 'P002', barcode: '8851002', name: 'ไม้เทนนิส AeroStrike 300g', category: 'แร็กเกต', price: 3200, stock: 4, minStock: 5, rentable: true, rentRate: 250, status: 'พร้อมใช้งาน', img: '🎾' },
+        { id: 'P003', barcode: '8851003', name: 'ลูกบาสเกตบอลหนังแท้ Official', category: 'ลูกกีฬา', price: 1200, stock: 20, minStock: 8, rentable: true, rentRate: 100, status: 'พร้อมใช้งาน', img: '🏀' },
+        { id: 'P004', barcode: '8851004', name: 'ชุดดัมเบลปรับน้ำหนัก 20kg', category: 'ฟิตเนส', price: 2800, stock: 2, minStock: 3, rentable: false, rentRate: 0, status: 'พร้อมจำหน่าย', img: '🏋️' },
+        { id: 'P005', barcode: '8851005', name: 'เต็นท์แคมป์ปิ้งกันน้ำ 4 คน', category: 'เอาท์ดอร์', price: 3900, stock: 6, minStock: 3, rentable: true, rentRate: 300, status: 'พร้อมใช้งาน', img: '⛺' }
+      ],
+      // D3: ข้อมูลคำสั่งซื้อและการชำระเงิน
+      D3_orders: [
+        { id: 'ORD-1001', channel: 'ออนไลน์', memberId: 'M001', customerName: 'สมชาย รักกีฬา', items: [{ productId: 'P001', name: 'รองเท้าวิ่ง Carbon Pro X', qty: 1, price: 4500 }], subtotal: 4500, discount: 225, total: 4275, paymentMethod: 'โอนผ่านธนาคาร (QR)', status: 'ชำระเงินและส่งมอบแล้ว', date: '2026-12-14' }
+      ],
+      // D4: ข้อมูลการยืม-คืน
+      D4_rentals: [
+        { id: 'RNT-2001', memberId: 'M002', customerName: 'วิภาดา สายวิ่ง', productId: 'P002', productName: 'ไม้เทนนิส AeroStrike 300g', borrowDate: '2026-12-10', dueDate: '2026-12-13', returnDate: null, rentFee: 750, fine: 0, condition: 'ปกติ', status: 'กำลังยืม (เกินกำหนด)' }
+      ],
+      // D5: ข้อมูลการซ่อม
+      D5_repairs: [
+        { id: 'REP-3001', memberId: 'M001', customerName: 'สมชาย รักกีฬา', itemDesc: 'ไม้แบดมินตัน Yonex Astrox', issue: 'เอ็นขาด ต้องการขึ้นเอ็นใหม่ 26 ปอนด์', estCost: 350, customerApproved: true, techNote: 'ขึ้นเอ็น BG66 เรียบร้อย ทดสอบความตึงแล้ว', status: 'ซ่อมเสร็จรอชำระเงิน', date: '2026-12-15' }
+      ],
+      // D6: ข้อมูลโปรโมชันและสิทธิ์
+      D6_promotions: [
+        { id: 'PR01', code: 'SPORT10', title: 'ส่วนลดสมาชิกต้อนรับปีใหม่ 10%', discountPercent: 10, minTier: 'Silver', active: true },
+        { id: 'PR02', code: 'GOLD15', title: 'สิทธิพิเศษระดับ Gold ลด 15%', discountPercent: 15, minTier: 'Gold', active: true }
+      ]
+    };
+
+    let db = JSON.parse(localStorage.getItem('sporthaus_prod_db')) || JSON.parse(JSON.stringify(INITIAL_DB));
+    let session = JSON.parse(localStorage.getItem('sporthaus_session')) || null;
+    let activeTab = '';
+    let cart = [];
+
+    function saveDB() {
+      localStorage.setItem('sporthaus_prod_db', JSON.stringify(db));
+    }
+
+    function saveSession(userObj) {
+      session = userObj;
+      if (userObj) localStorage.setItem('sporthaus_session', JSON.stringify(userObj));
+      else localStorage.removeItem('sporthaus_session');
+    }
+
+    function resetAllSystem() {
+      if (!confirm('ต้องการรีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้นใช่หรือไม่?')) return;
+      db = JSON.parse(JSON.stringify(INITIAL_DB));
+      saveDB();
+      cart = [];
+      toast('รีเซ็ตฐานข้อมูล D1 - D6 กลับสู่ค่าเริ่มต้นแล้ว', 'info');
+      render();
+    }
+
+    function toast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-500 text-slate-900',
+        info: 'bg-slate-800 text-white'
+      };
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 fade-in`;
+      el.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 font-bold">&times;</button>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }
+
+    // =========================================================================
+    // 2. AUTHENTICATION (LOGIN / LOGOUT / REGISTER)
+    // =========================================================================
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('loginUser').value.trim().toLowerCase();
+      const p = document.getElementById('loginPass').value.trim();
+      const found = db.users.find(acc => acc.username.toLowerCase() === u && acc.password === p);
+      if (!found) {
+        toast('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', 'error');
+        return;
+      }
+      saveSession(found);
+      setDefaultTabForRole(found.role);
+      toast(`เข้าสู่ระบบสำเร็จในฐานะ: ${found.position}`, 'success');
+      render();
+    }
+
+    function quickLogin(username) {
+      const found = db.users.find(acc => acc.username === username);
+      if (found) {
+        saveSession(found);
+        setDefaultTabForRole(found.role);
+        toast(`เข้าสู่ระบบด่วน: ${found.fullName} (${found.position})`, 'success');
+        render();
+      }
+    }
+
+    function handleLogout() {
+      saveSession(null);
+      cart = [];
+      toast('ออกจากระบบเรียบร้อยแล้ว', 'info');
+      render();
+    }
+
+    function handlePublicRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('regFullName').value.trim();
+      const username = document.getElementById('regUsername').value.trim().toLowerCase();
+      const password = document.getElementById('regPassword').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+
+      if (db.users.some(u => u.username === username)) {
+        toast('ชื่อผู้ใช้นี้ถูกใช้งานแล้ว กรุณาใช้ชื่ออื่น', 'error');
+        return;
+      }
+
+      const newMemberId = 'M00' + (db.D1_members.length + 1);
+      const newUser = {
+        username,
+        password,
+        role: 'customer',
+        memberId: newMemberId,
+        fullName: name,
+        position: 'ลูกค้าสมาชิก (หน้าบ้าน)'
+      };
+      db.users.push(newUser);
+      db.D1_members.push({
+        id: newMemberId,
+        username,
+        name,
+        phone,
+        email: `${username}@email.com`,
+        tier: 'Silver',
+        points: 100,
+        totalSpent: 0
+      });
+
+      saveDB();
+      saveSession(newUser);
+      setDefaultTabForRole('customer');
+      toast(`สมัครสมาชิกสำเร็จ! ยินดีต้อนรับคุณ ${name} (รับฟรี 100 แต้ม)`, 'success');
+      render();
+    }
+
+    function setDefaultTabForRole(role) {
+      if (role === 'customer') activeTab = 'front_shop';
+      else if (role === 'cashier') activeTab = 'back_pos';
+      else if (role === 'warehouse') activeTab = 'back_stock';
+      else if (role === 'manager') activeTab = 'back_reports';
+    }
+
+    // =========================================================================
+    // 3. MAIN RENDER ROUTER (LOGIN SCREEN vs STOREFRONT vs BACK-OFFICE)
+    // =========================================================================
+    function render() {
+      const root = document.getElementById('root');
+      if (!session) {
+        root.innerHTML = renderLoginScreen();
+        return;
+      }
+
+      if (session.role === 'customer') {
+        root.innerHTML = renderCustomerStorefront();
+      } else {
+        root.innerHTML = renderBackOfficeSystem();
+      }
+    }
+
+    // =========================================================================
+    // 4. LOGIN & REGISTRATION PORTAL VIEW
+    // =========================================================================
+    function renderLoginScreen() {
+      return `
+        <div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 flex items-center justify-center p-4">
+          <div class="max-w-5xl w-full grid lg:grid-cols-12 bg-white rounded-3xl shadow-2xl overflow-hidden">
+            
+            <!-- Left Branding & Quick Role Demo -->
+            <div class="lg:col-span-6 bg-slate-900 text-white p-8 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-3 mb-6">
+                  <div class="bg-emerald-500 text-slate-950 font-extrabold text-2xl px-3.5 py-1.5 rounded-xl">SH</div>
+                  <div>
+                    <h1 class="text-2xl font-bold tracking-tight">SportHaus</h1>
+                    <p class="text-xs text-emerald-400">Sports Equipment Store & Service System</p>
+                  </div>
+                </div>
+                <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                  ระบบบริหารจัดการร้านอุปกรณ์กีฬาครบวงจร แยกการทำงานระหว่าง <strong class="text-white">ระบบหน้าบ้าน (สำหรับลูกค้า)</strong> และ <strong class="text-white">ระบบหลังบ้าน (ตามสิทธิ์ตำแหน่งงาน)</strong> เชื่อมโยงฐานข้อมูล D1–D6 แบบเรียลไทม์
+                </p>
+
+                <!-- Quick Demo Buttons -->
+                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4">
+                  <div class="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-3">
+                    คลิกเพื่อทดสอบเข้าสู่ระบบตามตำแหน่ง (Demo Login)
+                  </div>
+                  <div class="space-y-2 text-xs">
+                    <button onclick="quickLogin('somchai')" class="w-full flex items-center justify-between bg-slate-700/70 hover:bg-emerald-600 hover:text-white p-2.5 rounded-xl transition text-left">
+                      <div>
+                        <div class="font-bold">1. ลูกค้าสมาชิก (หน้าบ้าน)</div>
+                        <div class="text-slate-300">User: somchai | Pass: 1234</div>
+                      </div>
+                      <span class="bg-emerald-500/20 text-emerald-300 px-2 py-1 rounded">Storefront &rarr;</span>
+                    </button>
+
+                    <button onclick="quickLogin('cashier')" class="w-full flex items-center justify-between bg-slate-700/70 hover:bg-sky-600 hover:text-white p-2.5 rounded-xl transition text-left">
+                      <div>
+                        <div class="font-bold">2. พนักงานขายและแคชเชียร์ (หลังบ้าน)</div>
+                        <div class="text-slate-300">User: cashier | Pass: 1234</div>
+                      </div>
+                      <span class="bg-sky-500/20 text-sky-300 px-2 py-1 rounded">POS / ยืม-คืน &rarr;</span>
+                    </button>
+
+                    <button onclick="quickLogin('warehouse')" class="w-full flex items-center justify-between bg-slate-700/70 hover:bg-amber-600 hover:text-white p-2.5 rounded-xl transition text-left">
+                      <div>
+                        <div class="font-bold">3. เจ้าหน้าที่คลังและซ่อมบำรุง (หลังบ้าน)</div>
+                        <div class="text-slate-300">User: warehouse | Pass: 1234</div>
+                      </div>
+                      <span class="bg-amber-500/20 text-amber-300 px-2 py-1 rounded">สต็อก / ซ่อม &rarr;</span>
+                    </button>
+
+                    <button onclick="quickLogin('manager')" class="w-full flex items-center justify-between bg-slate-700/70 hover:bg-purple-600 hover:text-white p-2.5 rounded-xl transition text-left">
+                      <div>
+                        <div class="font-bold">4. ผู้จัดการร้าน / เจ้าของร้าน (หลังบ้าน)</div>
+                        <div class="text-slate-300">User: manager | Pass: 1234</div>
+                      </div>
+                      <span class="bg-purple-500/20 text-purple-300 px-2 py-1 rounded">โปรโมชัน / รายงาน &rarr;</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-6 pt-4 border-t border-slate-800 flex justify-between items-center text-xs text-slate-400">
+                <span>โครงสร้างระบบตาม DFD ระดับ 0 และ ระดับ 1</span>
+                <button onclick="resetAllSystem()" class="text-rose-400 hover:underline">รีเซ็ตข้อมูลระบบ</button>
+              </div>
+            </div>
+
+            <!-- Right Login / Register Forms -->
+            <div class="lg:col-span-6 p-8 flex flex-col justify-center">
+              <div class="flex border-b mb-6">
+                <button id="tabBtnLogin" onclick="toggleAuthForm('login')" class="pb-3 px-4 font-bold text-emerald-600 border-b-2 border-emerald-600 text-sm">เข้าสู่ระบบ (หน้าบ้าน / หลังบ้าน)</button>
+                <button id="tabBtnReg" onclick="toggleAuthForm('register')" class="pb-3 px-4 font-medium text-slate-400 hover:text-slate-600 text-sm">สมัครสมาชิกใหม่ (DFD 1.1)</button>
+              </div>
+
+              <!-- Login Form -->
+              <form id="loginFormBox" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-1">ชื่อผู้ใช้งาน (Username)</label>
+                  <input type="text" id="loginUser" required placeholder="กรอกชื่อผู้ใช้ เช่น somchai, cashier, manager" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-1">รหัสผ่าน (Password)</label>
+                  <input type="password" id="loginPass" required placeholder="••••" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl shadow-md transition">
+                  เข้าสู่ระบบ
+                </button>
+              </form>
+
+              <!-- Register Form (DFD 1.1) -->
+              <form id="registerFormBox" onsubmit="handlePublicRegister(event)" class="hidden space-y-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อ-นามสกุล</label>
+                  <input type="text" id="regFullName" required placeholder="เช่น นภัสกร สายฟิต" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Username สำหรับล็อกอิน</label>
+                    <input type="text" id="regUsername" required placeholder="ภาษาอังกฤษ" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">รหัสผ่าน</label>
+                    <input type="password" id="regPassword" required placeholder="ตั้งรหัสผ่าน" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">เบอร์โทรศัพท์</label>
+                  <input type="text" id="regPhone" required placeholder="08X-XXX-XXXX" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+                </div>
+                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl transition">
+                  ลงทะเบียนสมาชิกใหม่ (บันทึกลง D1)
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleAuthForm(mode) {
+      const loginBox = document.getElementById('loginFormBox');
+      const regBox = document.getElementById('registerFormBox');
+      const btnL = document.getElementById('tabBtnLogin');
+      const btnR = document.getElementById('tabBtnReg');
+      if (mode === 'login') {
+        loginBox.classList.remove('hidden');
+        regBox.classList.add('hidden');
+        btnL.className = 'pb-3 px-4 font-bold text-emerald-600 border-b-2 border-emerald-600 text-sm';
+        btnR.className = 'pb-3 px-4 font-medium text-slate-400 hover:text-slate-600 text-sm';
+      } else {
+        loginBox.classList.add('hidden');
+        regBox.classList.remove('hidden');
+        btnR.className = 'pb-3 px-4 font-bold text-emerald-600 border-b-2 border-emerald-600 text-sm';
+        btnL.className = 'pb-3 px-4 font-medium text-slate-400 hover:text-slate-600 text-sm';
+      }
+    }
+
+    // =========================================================================
+    // 5. STOREFRONT (ระบบหน้าบ้านสำหรับลูกค้า: DFD 1.0, 2.0, 3.0, 4.0)
+    // =========================================================================
+    function renderCustomerStorefront() {
+      const member = db.D1_members.find(m => m.id === session.memberId) || db.D1_members[0];
+      const myRentals = db.D4_rentals.filter(r => r.memberId === member.id && !r.returnDate);
+      const myRepairs = db.D5_repairs.filter(r => r.memberId === member.id && !r.status.includes('รับของแล้ว'));
+      const alertCount = myRentals.length + myRepairs.length;
+
+      return `
+        <!-- Storefront Navbar -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+          <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-xl text-lg">SH</div>
+              <div>
+                <span class="font-bold text-lg text-slate-900">SportHaus Store</span>
+                <span class="ml-2 text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-medium">ระบบหน้าบ้าน</span>
+              </div>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="flex flex-wrap items-center gap-1.5 text-sm">
+              <button onclick="activeTab='front_shop'; render();" class="px-3 py-2 rounded-lg font-medium ${activeTab==='front_shop' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'}">
+                🛍️ ซื้อสินค้า (2.0)
+              </button>
+              <button onclick="activeTab='front_rent'; render();" class="px-3 py-2 rounded-lg font-medium ${activeTab==='front_rent' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'}">
+                🎾 ยืมอุปกรณ์กีฬา (3.0)
+              </button>
+              <button onclick="activeTab='front_repair'; render();" class="px-3 py-2 rounded-lg font-medium ${activeTab==='front_repair' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'}">
+                🛠️ แจ้งซ่อมอุปกรณ์ (4.0)
+              </button>
+              <button onclick="activeTab='front_status'; render();" class="px-3 py-2 rounded-lg font-medium relative ${activeTab==='front_status' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'}">
+                🔔 ติดตามสถานะ & แจ้งเตือน (1.2/1.4)
+                ${alertCount > 0 ? `<span class="ml-1 bg-rose-500 text-white text-xs px-1.5 py-0.2 rounded-full">${alertCount}</span>` : ''}
+              </button>
+            </nav>
+
+            <!-- Member Profile & Logout -->
+            <div class="flex items-center gap-3">
+              <div class="text-right hidden sm:block">
+                <div class="text-xs font-bold text-slate-800">${member.name} <span class="text-amber-600">[${member.tier}]</span></div>
+                <div class="text-xs text-emerald-600 font-medium">แต้มสะสม: ${member.points} แต้ม</div>
+              </div>
+              <button onclick="handleLogout()" class="bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg border">
+                ออกจากระบบ
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Main Storefront Body -->
+        <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-grow">
+          ${activeTab === 'front_shop' ? renderFrontShop(member) : ''}
+          ${activeTab === 'front_rent' ? renderFrontRent(member) : ''}
+          ${activeTab === 'front_repair' ? renderFrontRepair(member) : ''}
+          ${activeTab === 'front_status' ? renderFrontStatus(member) : ''}
+        </main>
+      `;
+    }
+
+    // หน้าบ้าน 1.3 + 2.0: ค้นหาสินค้าและตะกร้าสั่งซื้อออนไลน์
+    function renderFrontShop(member) {
+      const activePromos = db.D6_promotions.filter(p => p.active);
+      return `
+        <!-- Banner แจ้งเตือนโปรโมชันและสิทธิ์ (DFD 1.5) -->
+        <div class="bg-gradient-to-r from-slate-900 to-emerald-900 text-white p-5 rounded-2xl mb-6 flex flex-wrap justify-between items-center gap-4">
+          <div>
+            <span class="text-xs bg-emerald-500 text-slate-950 font-bold px-2.5 py-0.5 rounded-full">DFD 1.5 สิทธิพิเศษสมาชิก ${member.tier}</span>
+            <h2 class="text-xl font-bold mt-1">โปรโมชันที่ใช้งานได้ในขณะนี้</h2>
+            <div class="flex flex-wrap gap-2 mt-2">
+              ${activePromos.map(p => `<span class="text-xs bg-white/15 px-3 py-1 rounded-lg border border-white/20">โค้ด <b>${p.code}</b> : ${p.title}</span>`).join('')}
+            </div>
+          </div>
+          <div class="text-right text-xs text-emerald-200">
+            ยอดซื้อสะสมของคุณ: <b class="text-white text-base">${member.totalSpent.toLocaleString()} ฿</b><br>
+            (ครบ 10,000 ฿ อัปเกรดเป็นระดับ Gold อัตโนมัติ)
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6">
+          <!-- Product Catalog (DFD 1.3) -->
+          <div class="lg:col-span-8 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <h3 class="font-bold text-lg text-slate-800">รายการสินค้าในร้าน (DFD 1.3 ค้นหาและตรวจสต็อก D2)</h3>
+              <input type="text" id="frontSearchInput" onkeyup="filterFrontCatalog()" placeholder="ค้นหาชื่อสินค้า หรือหมวดหมู่..." class="border bg-white rounded-xl px-3.5 py-2 text-sm w-64" />
+            </div>
+            <div id="frontProductGrid" class="grid sm:grid-cols-2 gap-4">
+              ${renderFrontProductCards(db.D2_products)}
+            </div>
+          </div>
+
+          <!-- Shopping Cart & Checkout (DFD 2.1 - 2.3) -->
+          <div class="lg:col-span-4">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 sticky top-20">
+              <h3 class="font-bold text-slate-800 border-b pb-3 mb-3 flex justify-between items-center">
+                <span>🛒 ตะกร้าสินค้าออนไลน์ (DFD 2.0)</span>
+                <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">${cart.reduce((s,i)=>s+i.qty,0)} ชิ้น</span>
+              </h3>
+
+              ${cart.length === 0 ? `
+                <p class="text-sm text-slate-400 text-center py-8">ยังไม่มีสินค้าในตะกร้า<br>เลือกสินค้าจากด้านซ้ายเพื่อสั่งซื้อ</p>
+              ` : `
+                <div class="space-y-2.5 max-h-60 overflow-y-auto mb-4">
+                  ${cart.map((item, idx) => `
+                    <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl text-sm">
+                      <div>
+                        <div class="font-medium text-slate-800">${item.name}</div>
+                        <div class="text-xs text-slate-500">${item.price.toLocaleString()} ฿ x ${item.qty}</div>
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        <button onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 bg-slate-200 rounded font-bold">-</button>
+                        <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                        <button onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 bg-slate-200 rounded font-bold">+</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <div class="space-y-3 border-t pt-3 text-sm">
+                  <div>
+                    <label class="block text-xs text-slate-500 mb-1">เลือกใช้โค้ดส่วนลด (จาก D6)</label>
+                    <select id="frontPromoSelect" onchange="render()" class="w-full border rounded-xl px-3 py-2 text-xs">
+                      <option value="">ไม่ใช้ส่วนลด</option>
+                      ${activePromos.map(p => `<option value="${p.code}">${p.code} - ลด ${p.discountPercent}% (${p.title})</option>`).join('')}
+                    </select>
+                  </div>
+                  ${renderCartSummary()}
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFrontProductCards(list) {
+      return list.map(p => `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-start">
+              <span class="text-3xl bg-slate-100 p-2.5 rounded-xl">${p.img || '🏅'}</span>
+              <span class="text-xs px-2.5 py-1 rounded-full font-medium ${p.stock > p.minStock ? 'bg-emerald-50 text-emerald-700' : p.stock > 0 ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'}">
+                ${p.stock > 0 ? `คงเหลือ ${p.stock} ชิ้น` : 'สินค้าหมด'}
+              </span>
+            </div>
+            <div class="mt-3">
+              <span class="text-xs text-slate-400">${p.category} | รหัส ${p.id}</span>
+              <h4 class="font-bold text-slate-800 text-base">${p.name}</h4>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t flex items-center justify-between">
+            <div>
+              <div class="text-lg font-extrabold text-emerald-600">${p.price.toLocaleString()} ฿</div>
+              ${p.rentable ? `<div class="text-[11px] text-indigo-600">มีบริการให้ยืม (${p.rentRate} ฿/วัน)</div>` : ''}
+            </div>
+            <button onclick="addToCart('${p.id}')" ${p.stock <= 0 ? 'disabled' : ''} class="bg-slate-900 hover:bg-emerald-600 disabled:bg-slate-300 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">
+              + ใส่ตะกร้า
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterFrontCatalog() {
+      const q = document.getElementById('frontSearchInput').value.toLowerCase();
+      const filtered = db.D2_products.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+      document.getElementById('frontProductGrid').innerHTML = renderFrontProductCards(filtered);
+    }
+
+    function addToCart(prodId) {
+      const prod = db.D2_products.find(p => p.id === prodId);
+      if (!prod || prod.stock <= 0) return;
+      const existing = cart.find(c => c.productId === prodId);
+      if (existing) {
+        if (existing.qty >= prod.stock) return toast('ไม่สามารถเพิ่มเกินจำนวนสต็อกที่มีได้', 'warning');
+        existing.qty += 1;
+      } else {
+        cart.push({ productId: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      }
+      toast(`เพิ่ม "${prod.name}" ลงตะกร้าแล้ว`, 'success');
+      render();
+    }
+
+    function updateCartQty(idx, delta) {
+      const item = cart[idx];
+      const prod = db.D2_products.find(p => p.id === item.productId);
+      const nextQty = item.qty + delta;
+      if (nextQty <= 0) cart.splice(idx, 1);
+      else if (nextQty <= prod.stock) item.qty = nextQty;
+      else toast('จำนวนเกินสต็อกคงเหลือ', 'warning');
+      render();
+    }
+
+    function renderCartSummary() {
+      const promoEl = document.getElementById('frontPromoSelect');
+      const code = promoEl ? promoEl.value : '';
+      const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      const promo = db.D6_promotions.find(p => p.code === code);
+      const discount = promo ? Math.round(subtotal * (promo.discountPercent / 100)) : 0;
+      const total = subtotal - discount;
+
+      return `
+        <div class="flex justify-between text-slate-600"><span>ยอดรวมสินค้า:</span><span>${subtotal.toLocaleString()} ฿</span></div>
+        <div class="flex justify-between text-rose-600"><span>ส่วนลดโปรโมชัน:</span><span>-${discount.toLocaleString()} ฿</span></div>
+        <div class="flex justify-between font-extrabold text-base text-slate-900 pt-2 border-t">
+          <span>ยอดชำระสุทธิ:</span><span class="text-emerald-600">${total.toLocaleString()} ฿</span>
+        </div>
+        <button onclick="openOnlineCheckoutModal(${subtotal}, ${discount}, ${total})" class="w-full mt-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow">
+          ชำระเงินผ่านธนาคาร (DFD 2.3)
+        </button>
+      `;
+    }
+
+    function openOnlineCheckoutModal(subtotal, discount, total) {
+      const modal = document.getElementById('paymentModal');
+      const body = document.getElementById('paymentModalBody');
+      body.innerHTML = `
+        <div class="bg-slate-50 p-4 rounded-xl border text-center">
+          <div class="text-xs text-slate-500">ยอดโอนชำระผ่านระบบธนาคาร / QR PromptPay</div>
+          <div class="text-3xl font-extrabold text-emerald-600 my-1">${total.toLocaleString()} ฿</div>
+          <div class="text-xs text-slate-400">บัญชี: บจก. สปอร์ตเฮาส์ (SportHaus Co., Ltd.)</div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">เลือกธนาคาร / ช่องทางชำระ</label>
+          <select id="bankGatewaySelect" class="w-full border rounded-xl px-3 py-2 text-sm">
+            <option value="โอนผ่านธนาคาร (QR PromptPay)">QR PromptPay (ยืนยันอัตโนมัติ)</option>
+            <option value="บัตรเครดิต / เดบิตออนไลน์">บัตรเครดิต / เดบิตออนไลน์</option>
+            <option value="Mobile Banking (KBank / SCB)">Mobile Banking</option>
+          </select>
+        </div>
+        <button onclick="confirmOnlinePayment(${subtotal}, ${discount}, ${total})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl">
+          ยืนยันการโอนเงินและออกใบเสร็จ (DFD 2.4)
+        </button>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    function closePaymentModal() {
+      document.getElementById('paymentModal').classList.add('hidden');
+    }
+
+    function confirmOnlinePayment(subtotal, discount, total) {
+      const bankMethod = document.getElementById('bankGatewaySelect').value;
+      const member = db.D1_members.find(m => m.id === session.memberId);
+
+      // ตัดสต็อกใน D2 (DFD 5.3)
+      cart.forEach(c => {
+        const prod = db.D2_products.find(p => p.id === c.productId);
+        if (prod) prod.stock -= c.qty;
+      });
+
+      // อัปเดตยอดซื้อสะสมและระดับสมาชิกใน D1 (DFD 6.2)
+      if (member) {
+        member.totalSpent += total;
+        member.points += Math.floor(total / 100);
+        if (member.totalSpent >= 10000) member.tier = 'Gold';
+      }
+
+      // บันทึกคำสั่งซื้อลง D3 (DFD 2.2 - 2.4)
+      const orderId = 'ORD-' + (1001 + db.D3_orders.length);
+      db.D3_orders.push({
+        id: orderId,
+        channel: 'ออนไลน์',
+        memberId: member.id,
+        customerName: member.name,
+        items: JSON.parse(JSON.stringify(cart)),
+        subtotal,
+        discount,
+        total,
+        paymentMethod: bankMethod,
+        status: 'ชำระเงินแล้ว (รอจัดส่ง)',
+        date: '2026-12-15'
+      });
+
+      cart = [];
+      saveDB();
+      closePaymentModal();
+      toast(`ชำระเงินสำเร็จ! ออกใบเสร็จเลขที่ ${orderId} เรียบร้อยแล้ว`, 'success');
+      activeTab = 'front_status';
+      render();
+    }
+
+    // หน้าบ้าน 3.0: ส่งคำขอยืมอุปกรณ์ออนไลน์
+    function renderFrontRent(member) {
+      const rentableItems = db.D2_products.filter(p => p.rentable);
+      return `
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-fit">
+            <span class="text-xs font-bold text-indigo-600">DFD 3.1 - 3.2 ส่งคำขอยืมอุปกรณ์</span>
+            <h2 class="text-lg font-bold text-slate-800 mb-4">แบบฟอร์มขอยืมอุปกรณ์กีฬา</h2>
+            <form onsubmit="handleCustomerBorrow(event)" class="space-y-4 text-sm">
+              <div>
+                <label class="block text-slate-600 mb-1">ชื่อสมาชิกผู้ขอยืม</label>
+                <input type="text" disabled value="${member.name} (${member.id} - ระดับ ${member.tier})" class="w-full bg-slate-100 border rounded-xl px-3 py-2 text-slate-600" />
+              </div>
+              <div>
+                <label class="block text-slate-600 mb-1">เลือกอุปกรณ์ที่ต้องการยืม</label>
+                <select id="custRentProduct" class="w-full border rounded-xl px-3 py-2">
+                  ${rentableItems.filter(p => p.stock > 0).map(p => `<option value="${p.id}">${p.name} (ค่าเช่า ${p.rentRate} ฿/วัน | ว่าง ${p.stock} ชิ้น)</option>`).join('')}
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-slate-600 mb-1">จำนวนวันที่ยืม</label>
+                  <input type="number" id="custRentDays" value="3" min="1" max="14" class="w-full border rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block text-slate-600 mb-1">วันที่รับอุปกรณ์</label>
+                  <input type="date" value="2026-12-15" disabled class="w-full bg-slate-100 border rounded-xl px-3 py-2" />
+                </div>
+              </div>
+              <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl">
+                ส่งคำขอยืมอุปกรณ์ (ตรวจสอบสิทธิ์อัตโนมัติ)
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <h3 class="font-bold text-slate-800">รายการอุปกรณ์ที่เปิดให้บริการเช่า-ยืม (D2)</h3>
+            <div class="grid sm:grid-cols-2 gap-4">
+              ${rentableItems.map(p => `
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center gap-4">
+                  <div class="text-4xl bg-indigo-50 p-3 rounded-xl">${p.img}</div>
+                  <div>
+                    <h4 class="font-bold text-slate-800 text-sm">${p.name}</h4>
+                    <div class="text-indigo-600 font-bold text-sm mt-0.5">${p.rentRate} ฿ / วัน</div>
+                    <div class="text-xs text-slate-500 mt-1">พร้อมให้ยืม: <b>${p.stock}</b> ชิ้น</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleCustomerBorrow(e) {
+      e.preventDefault();
+      const member = db.D1_members.find(m => m.id === session.memberId);
+      // 3.1 ตรวจสอบสิทธิ์การยืม (ห้ามมีของค้างคืนเกินกำหนด)
+      const overdue = db.D4_rentals.some(r => r.memberId === member.id && !r.returnDate && r.dueDate < '2026-12-15');
+      if (overdue) {
+        return toast('ไม่อนุมัติ (DFD 3.1): คุณมีอุปกรณ์ค้างคืนเกินกำหนด กรุณาคืนอุปกรณ์เดิมก่อน', 'error');
+      }
+
+      const prodId = document.getElementById('custRentProduct').value;
+      const days = parseInt(document.getElementById('custRentDays').value);
+      const prod = db.D2_products.find(p => p.id === prodId);
+      if (!prod || prod.stock <= 0) return toast('อุปกรณ์ไม่ว่างในขณะนี้', 'error');
+
+      prod.stock -= 1;
+      const due = new Date('2026-12-15');
+      due.setDate(due.getDate() + days);
+      const dueStr = due.toISOString().split('T')[0];
+
+      const rentId = 'RNT-' + (2001 + db.D4_rentals.length);
+      db.D4_rentals.push({
+        id: rentId,
+        memberId: member.id,
+        customerName: member.name,
+        productId: prod.id,
+        productName: prod.name,
+        borrowDate: '2026-12-15',
+        dueDate: dueStr,
+        returnDate: null,
+        rentFee: prod.rentRate * days,
+        fine: 0,
+        condition: 'ปกติ',
+        status: 'อนุมัติการยืม (กำลังยืม)'
+      });
+
+      saveDB();
+      toast(`อนุมัติการยืมเลขที่ ${rentId} กำหนดคืนวันที่ ${dueStr}`, 'success');
+      activeTab = 'front_status';
+      render();
+    }
+
+    // หน้าบ้าน 4.0: แจ้งซ่อมอุปกรณ์ และยืนยันใบประเมินค่าซ่อม
+    function renderFrontRepair(member) {
+      const myRepairs = db.D5_repairs.filter(r => r.memberId === member.id);
+      return `
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-fit">
+            <span class="text-xs font-bold text-amber-600">DFD 4.1 แจ้งซ่อมอุปกรณ์</span>
+            <h2 class="text-lg font-bold text-slate-800 mb-4">ส่งคำขอแจ้งซ่อมบำรุงอุปกรณ์กีฬา</h2>
+            <form onsubmit="handleCustomerRepair(event)" class="space-y-4 text-sm">
+              <div>
+                <label class="block text-slate-600 mb-1">ชื่ออุปกรณ์กีฬาที่ต้องการซ่อม</label>
+                <input type="text" id="custRepairItem" required placeholder="เช่น ไม้เทนนิส Wilson / จักรยานเสือภูเขา" class="w-full border rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-slate-600 mb-1">รายละเอียดอาการเสีย</label>
+                <textarea id="custRepairIssue" required rows="3" placeholder="อธิบายอาการเสียหรือบริการที่ต้องการ..." class="w-full border rounded-xl px-3 py-2"></textarea>
+              </div>
+              <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl">
+                ส่งใบแจ้งซ่อม (บันทึกลง D5)
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <h3 class="font-bold text-slate-800">รายการแจ้งซ่อมและการยืนยันใบประเมินราคา (DFD 4.2)</h3>
+            ${myRepairs.length === 0 ? `<div class="bg-white p-8 rounded-2xl border text-center text-slate-400 text-sm">คุณยังไม่มีประวัติการแจ้งซ่อม</div>` : ''}
+            ${myRepairs.slice().reverse().map(r => `
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <span class="font-mono text-xs text-slate-400">${r.id} | วันที่แจ้ง ${r.date}</span>
+                    <h4 class="font-bold text-slate-800 text-base">${r.itemDesc}</h4>
+                    <p class="text-sm text-slate-600 mt-1">อาการ: ${r.issue}</p>
+                    ${r.techNote ? `<p class="text-xs text-emerald-700 bg-emerald-50 p-2 rounded-lg mt-2">บันทึกช่าง: ${r.techNote}</p>` : ''}
+                  </div>
+                  <span class="text-xs px-3 py-1 rounded-full font-semibold bg-amber-100 text-amber-800">${r.status}</span>
+                </div>
+
+                ${r.status === 'รอลูกค้ายืนยันค่าซ่อม' ? `
+                  <div class="mt-4 pt-3 border-t flex flex-wrap items-center justify-between gap-3 bg-amber-50 p-3 rounded-xl">
+                    <div class="text-sm">
+                      ใบประเมินค่าซ่อมจากช่าง: <strong class="text-rose-600 text-base">${r.estCost.toLocaleString()} ฿</strong>
+                    </div>
+                    <div class="flex gap-2">
+                      <button onclick="customerApproveRepair('${r.id}', true)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+                        ยืนยันอนุมัติซ่อม
+                      </button>
+                      <button onclick="customerApproveRepair('${r.id}', false)" class="bg-slate-300 hover:bg-slate-400 text-slate-800 text-xs font-bold px-3 py-2 rounded-lg">
+                        ยกเลิกการซ่อม
+                      </button>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleCustomerRepair(e) {
+      e.preventDefault();
+      const member = db.D1_members.find(m => m.id === session.memberId);
+      const itemDesc = document.getElementById('custRepairItem').value.trim();
+      const issue = document.getElementById('custRepairIssue').value.trim();
+      const repId = 'REP-' + (3001 + db.D5_repairs.length);
+
+      db.D5_repairs.push({
+        id: repId,
+        memberId: member.id,
+        customerName: member.name,
+        itemDesc,
+        issue,
+        estCost: 0,
+        customerApproved: false,
+        techNote: '',
+        status: 'รอประเมินอาการเสีย',
+        date: '2026-12-15'
+      });
+
+      saveDB();
+      toast(`ออกใบรับแจ้งซ่อม ${repId} เรียบร้อยแล้ว`, 'success');
+      render();
+    }
+
+    function customerApproveRepair(repId, isApproved) {
+      const rep = db.D5_repairs.find(r => r.id === repId);
+      if (!rep) return;
+      if (isApproved) {
+        rep.customerApproved = true;
+        rep.status = 'กำลังดำเนินการซ่อม';
+        toast(`ยืนยันค่าซ่อม ${repId} เรียบร้อย เจ้าหน้าที่ซ่อมบำรุงเริ่มดำเนินการแล้ว`, 'success');
+      } else {
+        rep.status = 'ลูกค้ายกเลิกการซ่อม';
+        toast(`ยกเลิกรายการซ่อม ${repId} แล้ว`, 'info');
+      }
+      saveDB();
+      render();
+    }
+
+    // หน้าบ้าน 1.2 & 1.4: ติดตามสถานะ สั่งซื้อ / ยืม / ซ่อม และการแจ้งเตือน
+    function renderFrontStatus(member) {
+      const orders = db.D3_orders.filter(o => o.memberId === member.id);
+      const rentals = db.D4_rentals.filter(r => r.memberId === member.id);
+      const repairs = db.D5_repairs.filter(r => r.memberId === member.id);
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-bold text-emerald-600">DFD 1.2 & 1.4</span>
+            <h2 class="text-xl font-bold text-slate-800">ติดตามสถานะคำสั่งซื้อ การยืม-คืน และงานซ่อมบำรุง</h2>
+          </div>
+
+          <div class="grid lg:grid-cols-3 gap-6">
+            <!-- Orders -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <h3 class="font-bold text-slate-800 border-b pb-2 mb-3">📦 คำสั่งซื้อและใบเสร็จ (D3)</h3>
+              <div class="space-y-3">
+                ${orders.slice().reverse().map(o => `
+                  <div class="p-3 bg-slate-50 rounded-xl border text-xs space-y-1">
+                    <div class="flex justify-between font-bold text-slate-800">
+                      <span>${o.id} (${o.channel})</span>
+                      <span class="text-emerald-600">${o.total.toLocaleString()} ฿</span>
+                    </div>
+                    <div class="text-slate-600">${o.items.map(i => `${i.name} x${i.qty}`).join(', ')}</div>
+                    <div class="text-slate-400">ชำระโดย: ${o.paymentMethod} | ${o.date}</div>
+                    <div class="pt-1"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-semibold">${o.status}</span></div>
+                  </div>
+                `).join('') || '<p class="text-xs text-slate-400">ไม่มีประวัติการสั่งซื้อ</p>'}
+              </div>
+            </div>
+
+            <!-- Rentals -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <h3 class="font-bold text-slate-800 border-b pb-2 mb-3">🎾 สถานะการยืม-คืนอุปกรณ์ (D4)</h3>
+              <div class="space-y-3">
+                ${rentals.slice().reverse().map(r => `
+                  <div class="p-3 bg-slate-50 rounded-xl border text-xs space-y-1">
+                    <div class="flex justify-between font-bold text-slate-800">
+                      <span>${r.id}</span>
+                      <span class="text-indigo-600">ค่าเช่า ${r.rentFee} ฿</span>
+                    </div>
+                    <div class="font-medium text-slate-700">${r.productName}</div>
+                    <div class="text-slate-500">กำหนดคืน: <b>${r.dueDate}</b></div>
+                    ${r.fine > 0 ? `<div class="text-rose-600 font-bold">ค่าปรับ: ${r.fine} ฿</div>` : ''}
+                    <div class="pt-1"><span class="px-2 py-0.5 rounded font-semibold ${r.returnDate ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${r.status}</span></div>
+                  </div>
+                `).join('') || '<p class="text-xs text-slate-400">ไม่มีประวัติการยืม</p>'}
+              </div>
+            </div>
+
+            <!-- Repairs -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <h3 class="font-bold text-slate-800 border-b pb-2 mb-3">🛠️ สถานะการแจ้งซ่อม (D5)</h3>
+              <div class="space-y-3">
+                ${repairs.slice().reverse().map(r => `
+                  <div class="p-3 bg-slate-50 rounded-xl border text-xs space-y-1">
+                    <div class="flex justify-between font-bold text-slate-800">
+                      <span>${r.id}</span>
+                      <span>${r.estCost > 0 ? `${r.estCost} ฿` : 'รอประเมิน'}</span>
+                    </div>
+                    <div class="font-medium text-slate-700">${r.itemDesc}</div>
+                    <div class="text-slate-500">อาการ: ${r.issue}</div>
+                    <div class="pt-1"><span class="bg-sky-100 text-sky-800 px-2 py-0.5 rounded font-semibold">${r.status}</span></div>
+                  </div>
+                `).join('') || '<p class="text-xs text-slate-400">ไม่มีประวัติการแจ้งซ่อม</p>'}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. BACK-OFFICE SYSTEM (ระบบหลังบ้านตามตำแหน่งงาน: Cashier / Warehouse / Manager)
+    // =========================================================================
+    function renderBackOfficeSystem() {
+      // กำหนดสิทธิ์เมนูตามตำแหน่งงาน (Role-Based Access Control ตาม DFD)
+      const menus = [
+        { id: 'back_pos', label: '2.0 ขายหน้าร้าน POS & ส่งมอบ', roles: ['cashier'] },
+        { id: 'back_rental', label: '3.0 ยืม-คืน & คำนวณค่าปรับ', roles: ['cashier'] },
+        { id: 'back_repair_front', label: '4.1/4.4 รับแจ้งซ่อม & รับชำระ', roles: ['cashier'] },
+        { id: 'back_stock', label: '5.0 จัดการสต็อก & ตรวจนับ', roles: ['warehouse'] },
+        { id: 'back_repair_tech', label: '4.2/4.3 ประเมินอาการ & บันทึกซ่อม', roles: ['warehouse'] },
+        { id: 'back_reports', label: '7.0 รายงานผู้บริหารเรียลไทม์', roles: ['manager'] },
+        { id: 'back_promo', label: '6.0 จัดการโปรโมชัน & สิทธิ์สมาชิก', roles: ['manager'] }
+      ];
+
+      const allowedMenus = menus.filter(m => m.roles.includes(session.role));
+      if (!allowedMenus.some(m => m.id === activeTab)) {
+        activeTab = allowedMenus[0].id;
+      }
+
+      const roleBadgeColors = {
+        cashier: 'bg-sky-500/20 text-sky-300 border-sky-500/30',
+        warehouse: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+        manager: 'bg-purple-500/20 text-purple-300 border-purple-500/30'
+      };
+
+      return `
+        <div class="min-h-screen flex flex-col lg:flex-row bg-slate-100">
+          <!-- Sidebar Back-Office -->
+          <aside class="lg:w-72 bg-slate-900 text-white flex flex-col justify-between p-5 shrink-0">
+            <div>
+              <div class="flex items-center gap-3 pb-5 border-b border-slate-800">
+                <div class="bg-emerald-500 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl text-lg">SH</div>
+                <div>
+                  <div class="font-bold text-base leading-tight">SportHaus Back-Office</div>
+                  <div class="text-[11px] text-slate-400">ระบบบริหารจัดการหลังบ้าน</div>
+                </div>
+              </div>
+
+              <!-- Staff Profile Card -->
+              <div class="my-5 p-3.5 rounded-2xl bg-slate-800/90 border border-slate-700">
+                <div class="text-xs text-slate-400">ผู้ปฏิบัติงาน (${session.staffId})</div>
+                <div class="font-bold text-sm text-white mt-0.5">${session.fullName}</div>
+                <span class="inline-block mt-2 text-[11px] px-2.5 py-0.5 rounded-full border ${roleBadgeColors[session.role]}">
+                  ${session.position}
+                </span>
+              </div>
+
+              <!-- Role-restricted Navigation -->
+              <div class="space-y-1.5">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-2 mb-2">เมนูตามสิทธิ์ตำแหน่งงาน</div>
+                ${allowedMenus.map(m => `
+                  <button onclick="activeTab='${m.id}'; render();" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+                    activeTab === m.id ? 'bg-emerald-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800'
+                  }">
+                    ${m.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="pt-5 border-t border-slate-800 space-y-2">
+              <button onclick="handleLogout()" class="w-full bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-semibold py-2.5 rounded-xl transition">
+                ออกจากระบบ (สลับตำแหน่งงาน)
+              </button>
+            </div>
+          </aside>
+
+          <!-- Main Back-Office Workspace -->
+          <main class="flex-grow p-6 overflow-y-auto">
+            ${activeTab === 'back_pos' ? renderBackPOS() : ''}
+            ${activeTab === 'back_rental' ? renderBackRental() : ''}
+            ${activeTab === 'back_repair_front' ? renderBackRepairFront() : ''}
+            ${activeTab === 'back_stock' ? renderBackStock() : ''}
+            ${activeTab === 'back_repair_tech' ? renderBackRepairTech() : ''}
+            ${activeTab === 'back_promo' ? renderBackPromo() : ''}
+            ${activeTab === 'back_reports' ? renderBackReports() : ''}
+          </main>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // CASHIER WORKSPACE (DFD 2.0, 3.0, 4.1/4.4)
+    // -------------------------------------------------------------------------
+    function renderBackPOS() {
+      return `
+        <div class="space-y-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-bold text-sky-600">DFD 2.0 สั่งซื้อ จอง และรับชำระเงิน (หน้าร้าน POS)</span>
+            <h2 class="text-xl font-bold text-slate-800">ระบบขายหน้าร้าน สแกนบาร์โค้ด และส่งมอบสินค้า</h2>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <h3 class="font-bold text-slate-800 mb-4">2.1 - 2.3 บันทึกการขายหน้าร้าน</h3>
+              <form onsubmit="handlePOSCheckout(event)" class="space-y-3.5 text-sm">
+                <div>
+                  <label class="block text-slate-600 mb-1">ลูกค้าสมาชิก (D1)</label>
+                  <select id="posMember" class="w-full border rounded-xl px-3 py-2">
+                    ${db.D1_members.map(m => `<option value="${m.id}">${m.id} - ${m.name} (${m.tier})</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-slate-600 mb-1">สแกนบาร์โค้ด / เลือกสินค้า (D2)</label>
+                  <select id="posProduct" class="w-full border rounded-xl px-3 py-2">
+                    ${db.D2_products.filter(p => p.stock > 0).map(p => `<option value="${p.id}">[${p.barcode}] ${p.name} — ${p.price.toLocaleString()} ฿ (เหลือ ${p.stock})</option>`).join('')}
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-slate-600 mb-1">จำนวน</label>
+                    <input type="number" id="posQty" value="1" min="1" max="20" class="w-full border rounded-xl px-3 py-2" />
+                  </div>
+                  <div>
+                    <label class="block text-slate-600 mb-1">โปรโมชัน (D6)</label>
+                    <select id="posPromo" class="w-full border rounded-xl px-3 py-2">
+                      <option value="">ไม่มีส่วนลด</option>
+                      ${db.D6_promotions.filter(p => p.active).map(p => `<option value="${p.code}">${p.code} (-${p.discountPercent}%)</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-slate-600 mb-1">วิธีรับชำระเงินหน้าร้าน</label>
+                  <select id="posPayment" class="w-full border rounded-xl px-3 py-2">
+                    <option value="เงินสดหน้าร้าน">เงินสดหน้าร้าน</option>
+                    <option value="โอนผ่านธนาคาร (QR)">โอนผ่านธนาคาร (QR)</option>
+                    <option value="บัตรเครดิต / เดบิต">บัตรเครดิต / เดบิต</option>
+                  </select>
+                </div>
+                <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl">
+                  รับชำระเงิน ออกใบเสร็จ และตัดสต็อก (D2, D3)
+                </button>
+              </form>
+            </div>
+
+            <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <h3 class="font-bold text-slate-800 mb-4">2.4 รายการคำสั่งซื้อและยืนยันการส่งมอบสินค้า (D3)</h3>
+              <div class="space-y-3 max-h-[500px] overflow-y-auto">
+                ${db.D3_orders.slice().reverse().map(o => `
+                  <div class="p-3.5 rounded-xl border bg-slate-50 text-sm flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                      <div class="font-bold text-slate-800">${o.id} <span class="text-xs font-normal text-slate-500">(${o.channel} | ${o.customerName})</span></div>
+                      <div class="text-xs text-slate-600 mt-0.5">${o.items.map(i => `${i.name} x${i.qty}`).join(', ')}</div>
+                      <div class="text-xs font-semibold text-emerald-600 mt-1">ยอดสุทธิ: ${o.total.toLocaleString()} ฿ (${o.paymentMethod})</div>
+                    </div>
+                    <div class="text-right">
+                      <span class="inline-block text-xs px-2.5 py-1 rounded-full font-semibold ${o.status.includes('ส่งมอบแล้ว') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                        ${o.status}
+                      </span>
+                      ${!o.status.includes('ส่งมอบแล้ว') ? `
+                        <button onclick="confirmOrderDelivery('${o.id}')" class="block mt-2 bg-slate-900 text-white text-xs px-3 py-1.5 rounded-lg">
+                          ยืนยันส่งมอบสินค้า (2.4)
+                        </button>
+                      ` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handlePOSCheckout(e) {
+      e.preventDefault();
+      const memberId = document.getElementById('posMember').value;
+      const prodId = document.getElementById('posProduct').value;
+      const qty = parseInt(document.getElementById('posQty').value);
+      const promoCode = document.getElementById('posPromo').value;
+      const payMethod = document.getElementById('posPayment').value;
+
+      const prod = db.D2_products.find(p => p.id === prodId);
+      if (!prod || prod.stock < qty) return toast('สต็อกสินค้าไม่เพียงพอ!', 'error');
+
+      const member = db.D1_members.find(m => m.id === memberId);
+      const subtotal = prod.price * qty;
+      const promo = db.D6_promotions.find(p => p.code === promoCode);
+      const discount = promo ? Math.round(subtotal * (promo.discountPercent / 100)) : 0;
+      const total = subtotal - discount;
+
+      prod.stock -= qty;
+      member.totalSpent += total;
+      member.points += Math.floor(total / 100);
+      if (member.totalSpent >= 10000) member.tier = 'Gold';
+
+      const orderId = 'ORD-' + (1001 + db.D3_orders.length);
+      db.D3_orders.push({
+        id: orderId,
+        channel: 'หน้าร้าน POS',
+        memberId: member.id,
+        customerName: member.name,
+        items: [{ productId: prod.id, name: prod.name, qty, price: prod.price }],
+        subtotal,
+        discount,
+        total,
+        paymentMethod: payMethod,
+        status: 'ชำระเงินและส่งมอบแล้ว',
+        date: '2026-12-15'
+      });
+
+      saveDB();
+      toast(`บันทึกขายหน้าร้าน ${orderId} ยอด ${total.toLocaleString()} ฿ สำเร็จ`, 'success');
+      render();
+    }
+
+    function confirmOrderDelivery(orderId) {
+      const o = db.D3_orders.find(item => item.id === orderId);
+      if (o) o.status = 'ชำระเงินและส่งมอบแล้ว';
+      saveDB();
+      toast(`บันทึกผลการส่งมอบสินค้าสำหรับบิล ${orderId} แล้ว`, 'success');
+      render();
+    }
+
+    function renderBackRental() {
+      return `
+        <div class="space-y-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-bold text-sky-600">DFD 3.0 ยืม-คืนอุปกรณ์</span>
+            <h2 class="text-xl font-bold text-slate-800">บันทึกการยืมหน้าร้าน ตรวจสภาพคืน และคำนวณค่าปรับ</h2>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm h-fit">
+              <h3 class="font-bold text-slate-800 mb-4">3.1 - 3.2 บันทึกการยืมหน้าร้าน</h3>
+              <form onsubmit="handleBackBorrow(event)" class="space-y-3 text-sm">
+                <div>
+                  <label class="block text-slate-600 mb-1">สมาชิกผู้ยืม (ตรวจสิทธิ์ D1/D4)</label>
+                  <select id="backRentMember" class="w-full border rounded-xl px-3 py-2">
+                    ${db.D1_members.map(m => `<option value="${m.id}">${m.id} - ${m.name} (${m.tier})</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-slate-600 mb-1">อุปกรณ์กีฬา (D2)</label>
+                  <select id="backRentProd" class="w-full border rounded-xl px-3 py-2">
+                    ${db.D2_products.filter(p => p.rentable && p.stock > 0).map(p => `<option value="${p.id}">${p.name} (${p.rentRate} ฿/วัน | ว่าง ${p.stock})</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-slate-600 mb-1">กำหนดคืน</label>
+                  <input type="date" id="backRentDue" value="2026-12-18" required class="w-full border rounded-xl px-3 py-2" />
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl">
+                  อนุมัติและบันทึกการยืม (D4)
+                </button>
+              </form>
+            </div>
+
+            <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <h3 class="font-bold text-slate-800 mb-4">3.3 - 3.4 รายการยืม-คืน ตรวจสภาพ และรับชำระค่าปรับ</h3>
+              <div class="space-y-3">
+                ${db.D4_rentals.slice().reverse().map(r => `
+                  <div class="p-4 rounded-xl border bg-slate-50 text-sm">
+                    <div class="flex justify-between font-bold">
+                      <span>${r.id}: ${r.productName} <span class="text-xs font-normal text-slate-500">(ผู้ยืม: ${r.customerName})</span></span>
+                      <span class="text-xs px-2.5 py-0.5 rounded-full ${r.returnDate ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${r.status}</span>
+                    </div>
+                    <div class="text-xs text-slate-500 mt-1">วันที่ยืม: ${r.borrowDate} | กำหนดคืน: <b>${r.dueDate}</b> | ค่าเช่า: ${r.rentFee} ฿</div>
+                    ${r.fine > 0 ? `<div class="text-xs text-rose-600 font-bold mt-1">เรียกเก็บค่าปรับแล้ว: ${r.fine} ฿ (ออกใบเสร็จค่าปรับแล้ว)</div>` : ''}
+                    ${!r.returnDate ? `
+                      <div class="mt-3 pt-2 border-t flex flex-wrap gap-2">
+                        <button onclick="processBackReturn('${r.id}', 0, 'สภาพสมบูรณ์')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
+                          รับคืนปกติ (0 ฿)
+                        </button>
+                        <button onclick="processBackReturn('${r.id}', 150, 'คืนล่าช้า')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
+                          คืนล่าช้า (ปรับ 150 ฿)
+                        </button>
+                        <button onclick="processBackReturn('${r.id}', 500, 'อุปกรณ์ชำรุด')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
+                          อุปกรณ์ชำรุด (ปรับ 500 ฿)
+                        </button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleBackBorrow(e) {
+      e.preventDefault();
+      const memberId = document.getElementById('backRentMember').value;
+      const prodId = document.getElementById('backRentProd').value;
+      const dueDate = document.getElementById('backRentDue').value;
+
+      const overdue = db.D4_rentals.some(r => r.memberId === memberId && !r.returnDate && r.dueDate < '2026-12-15');
+      if (overdue) return toast('ตรวจสิทธิ์ไม่ผ่าน (DFD 3.1): สมาชิกมีอุปกรณ์ค้างคืนเกินกำหนด!', 'error');
+
+      const member = db.D1_members.find(m => m.id === memberId);
+      const prod = db.D2_products.find(p => p.id === prodId);
+      prod.stock -= 1;
+
+      const rentId = 'RNT-' + (2001 + db.D4_rentals.length);
+      db.D4_rentals.push({
+        id: rentId,
+        memberId: member.id,
+        customerName: member.name,
+        productId: prod.id,
+        productName: prod.name,
+        borrowDate: '2026-12-15',
+        dueDate,
+        returnDate: null,
+        rentFee: prod.rentRate * 3,
+        fine: 0,
+        condition: 'ปกติ',
+        status: 'กำลังยืม'
+      });
+
+      saveDB();
+      toast(`บันทึกการยืม ${rentId} เรียบร้อยแล้ว`, 'success');
+      render();
+    }
+
+    function processBackReturn(rentId, fine, condition) {
+      const r = db.D4_rentals.find(item => item.id === rentId);
+      if (!r) return;
+      r.returnDate = '2026-12-15';
+      r.fine = fine;
+      r.condition = condition;
+      r.status = fine > 0 ? `คืนแล้ว (${condition} - ชำระปรับ ${fine} ฿)` : 'คืนแล้ว (สภาพสมบูรณ์)';
+
+      const prod = db.D2_products.find(p => p.id === r.productId);
+      if (prod) prod.stock += 1;
+
+      saveDB();
+      toast(`ออกใบรับคืนอุปกรณ์ ${rentId} เรียบร้อยแล้ว`, 'success');
+      render();
+    }
+
+    function renderBackRepairFront() {
+      return `
+        <div class="space-y-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-bold text-sky-600">DFD 4.1 & 4.4 งานบริการซ่อมหน้าร้าน (แคชเชียร์)</span>
+            <h2 class="text-xl font-bold text-slate-800">รับแจ้งซ่อมหน้าร้าน และรับชำระค่าซ่อม / ออกใบเสร็จ</h2>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm h-fit">
+              <h3 class="font-bold text-slate-800 mb-4">4.1 รับแจ้งซ่อมหน้าร้าน</h3>
+              <form onsubmit="handleCashierNewRepair(event)" class="space-y-3 text-sm">
+                <div>
+                  <label class="block text-slate-600 mb-1">ลูกค้าสมาชิก (D1)</label>
+                  <select id="cashRepMember" class="w-full border rounded-xl px-3 py-2">
+                    ${db.D1_members.map(m => `<option value="${m.id}">${m.id} - ${m.name}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-slate-600 mb-1">ชื่ออุปกรณ์</label>
+                  <input type="text" id="cashRepItem" required placeholder="ระบุอุปกรณ์..." class="w-full border rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block text-slate-600 mb-1">อาการเสีย</label>
+                  <textarea id="cashRepIssue" required rows="2" placeholder="ระบุอาการ..." class="w-full border rounded-xl px-3 py-2"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl">
+                  ออกใบรับแจ้งซ่อม (ส่งต่อช่าง D5)
+                </button>
+              </form>
+            </div>
+
+            <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <h3 class="font-bold text-slate-800 mb-4">4.4 คิดค่าซ่อม รับชำระเงิน และออกใบเสร็จค่าซ่อม (D5)</h3>
+              <div class="space-y-3">
+                ${db.D5_repairs.slice().reverse().map(r => `
+                  <div class="p-4 rounded-xl border bg-slate-50 text-sm flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                      <div class="font-bold">${r.id}: ${r.itemDesc} <span class="text-xs font-normal text-slate-500">(${r.customerName})</span></div>
+                      <div class="text-xs text-slate-600">อาการ: ${r.issue}</div>
+                      <div class="text-xs font-bold text-slate-800 mt-1">ค่าบริการซ่อม: ${r.estCost > 0 ? `${r.estCost.toLocaleString()} ฿` : 'รอช่างประเมิน'}</div>
+                    </div>
+                    <div class="text-right">
+                      <span class="inline-block text-xs px-2.5 py-1 rounded-full font-semibold bg-sky-100 text-sky-800">${r.status}</span>
+                      ${r.status === 'ซ่อมเสร็จรอชำระเงิน' ? `
+                        <button onclick="payRepairBill('${r.id}')" class="block mt-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg">
+                          รับชำระเงิน & ออกใบเสร็จค่าซ่อม
+                        </button>
+                      ` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleCashierNewRepair(e) {
+      e.preventDefault();
+      const memberId = document.getElementById('cashRepMember').value;
+      const member = db.D1_members.find(m => m.id === memberId);
+      const itemDesc = document.getElementById('cashRepItem').value.trim();
+      const issue = document.getElementById('cashRepIssue').value.trim();
+      const repId = 'REP-' + (3001 + db.D5_repairs.length);
+
+      db.D5_repairs.push({
+        id: repId,
+        memberId: member.id,
+        customerName: member.name,
+        itemDesc,
+        issue,
+        estCost: 0,
+        customerApproved: false,
+        techNote: '',
+        status: 'รอประเมินอาการเสีย',
+        date: '2026-12-15'
+      });
+
+      saveDB();
+      toast(`รับแจ้งซ่อม ${repId} และส่งรายการให้เจ้าหน้าที่ซ่อมบำรุงแล้ว`, 'success');
+      render();
+    }
+
+    function payRepairBill(repId) {
+      const r = db.D5_repairs.find(item => item.id === repId);
+      if (r) r.status = 'ชำระค่าซ่อมและรับของแล้ว';
+      saveDB();
+      toast(`ออกใบเสร็จค่าซ่อม ${repId} เรียบร้อยแล้ว`, 'success');
+      render();
+    }
+
+    // -------------------------------------------------------------------------
+    // WAREHOUSE & TECHNICIAN WORKSPACE (DFD 5.0, 4.2/4.3)
+    // -------------------------------------------------------------------------
+    function renderBackStock() {
+      const lowStocks = db.D2_products.filter(p => p.stock <= p.minStock);
+      return `
+        <div class="space-y-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-bold text-amber-600">DFD 5.0 จัดการสต็อกสินค้า (เจ้าหน้าที่คลังและซ่อมบำรุง)</span>
+            <h2 class="text-xl font-bold text-slate-800">รับสินค้าเข้าใหม่ ตรวจนับปรับยอดสต็อก และแจ้งเตือนของใกล้หมด</h2>
+          </div>
+
+          ${lowStocks.length > 0 ? `
+            <div class="bg-rose-50 border border-rose-300 p-4 rounded-2xl">
+              <div class="font-bold text-rose-800 text-sm">⚠️ DFD 5.4 แจ้งเตือนสินค้าใกล้หมด (ต่ำกว่าจุดสั่งซื้อใน D2)</div>
+              <div class="flex flex-wrap gap-2 mt-2">
+                ${lowStocks.map(p => `<span class="bg-rose-600 text-white text-xs px-3 py-1 rounded-full font-medium">${p.name} (คงเหลือ ${p.stock} / จุดสั่งซื้อ ${p.minStock})</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="grid lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm h-fit">
+              <h3 class="font-bold text-slate-800 mb-4">5.1 รับสินค้าเข้าใหม่และบันทึกข้อมูล (D2)</h3>
+              <form onsubmit="handleWarehouseNewItem(event)" class="space-y-3 text-sm">
+                <input type="text" id="whName" required placeholder="ชื่อสินค้าใหม่" class="w-full border rounded-xl px-3 py-2" />
+                <input type="text" id="whCat" required placeholder="หมวดหมู่ (เช่น รองเท้า, ลูกกีฬา)" class="w-full border rounded-xl px-3 py-2" />
+                <div class="grid grid-cols-2 gap-2">
+                  <input type="number" id="whPrice" required placeholder="ราคาขาย (฿)" class="w-full border rounded-xl px-3 py-2" />
+                  <input type="number" id="whQty" required placeholder="จำนวนรับเข้า" class="w-full border rounded-xl px-3 py-2" />
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                  <input type="checkbox" id="whRentable" class="rounded" />
+                  <label for="whRentable" class="text-xs text-slate-600">เปิดให้สมาชิกยืม-เช่าได้</label>
+                </div>
+                <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl">
+                  บันทึกสินค้าเข้าคลัง (D2)
+                </button>
+              </form>
+            </div>
+
+            <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <h3 class="font-bold text-slate-800 mb-4">5.2 ตรวจนับและปรับปรุงยอดสต็อก (D2_products)</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                  <thead class="bg-slate-50 border-b text-slate-600">
+                    <tr>
+                      <th class="py-2.5 px-3">รหัส</th>
+                      <th class="py-2.5 px-3">สินค้า</th>
+                      <th class="py-2.5 px-3">ราคา</th>
+                      <th class="py-2.5 px-3">คงเหลือ</th>
+                      <th class="py-2.5 px-3">ปรับปรุงยอดตรวจนับ</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y">
+                    ${db.D2_products.map(p => `
+                      <tr>
+                        <td class="py-2.5 px-3 font-mono text-xs">${p.id}</td>
+                        <td class="py-2.5 px-3 font-medium">${p.name}</td>
+                        <td class="py-2.5 px-3">${p.price.toLocaleString()} ฿</td>
+                        <td class="py-2.5 px-3 font-bold ${p.stock <= p.minStock ? 'text-rose-600' : 'text-emerald-600'}">${p.stock} ชิ้น</td>
+                        <td class="py-2.5 px-3 flex gap-1.5">
+                          <button onclick="whAdjustStock('${p.id}', 5)" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-2.5 py-1 rounded-lg text-xs font-bold">+5 รับเข้า</button>
+                          <button onclick="whAdjustStock('${p.id}', -1)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-2.5 py-1 rounded-lg text-xs font-bold">-1 ปรับลด</button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleWarehouseNewItem(e) {
+      e.preventDefault();
+      const name = document.getElementById('whName').value.trim();
+      const category = document.getElementById('whCat').value.trim();
+      const price = parseInt(document.getElementById('whPrice').value);
+      const stock = parseInt(document.getElementById('whQty').value);
+      const rentable = document.getElementById('whRentable').checked;
+      const newId = 'P00' + (db.D2_products.length + 1);
+
+      db.D2_products.push({
+        id: newId,
+        barcode: '885100' + (db.D2_products.length + 1),
+        name,
+        category,
+        price,
+        stock,
+        minStock: 5,
+        rentable,
+        rentRate: rentable ? Math.round(price * 0.08) : 0,
+        status: 'พร้อมจำหน่าย',
+        img: '🏅'
+      });
+
+      saveDB();
+      toast(`รับสินค้าใหม่ "${name}" จำนวน ${stock} ชิ้น เข้าสู่คลัง D2 แล้ว`, 'success');
+      render();
+    }
+
+    function whAdjustStock(prodId, delta) {
+      const p = db.D2_products.find(item => item.id === prodId);
+      if (p) p.stock = Math.max(0, p.stock + delta);
+      saveDB();
+      toast(`ปรับปรุงยอดตรวจนับสต็อก ${p.name} เป็น ${p.stock} ชิ้นแล้ว`, 'success');
+      render();
+    }
+
+    function renderBackRepairTech() {
+      return `
+        <div class="space-y-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-bold text-amber-600">DFD 4.2 & 4.3 งานซ่อมบำรุง (เจ้าหน้าที่คลังและซ่อมบำรุง)</span>
+            <h2 class="text-xl font-bold text-slate-800">ประเมินอาการเสีย เสนอราคา และบันทึกผลการซ่อมบำรุง</h2>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-6">
+            ${db.D5_repairs.slice().reverse().map(r => `
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex justify-between items-start">
+                    <span class="font-mono text-xs text-slate-400">${r.id} | ลูกค้า: ${r.customerName}</span>
+                    <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800">${r.status}</span>
+                  </div>
+                  <h4 class="font-bold text-slate-800 text-base mt-1">${r.itemDesc}</h4>
+                  <p class="text-sm text-slate-600 mt-1">อาการที่แจ้ง: ${r.issue}</p>
+                  <p class="text-xs font-bold text-indigo-600 mt-2">ค่าซ่อมประเมิน: ${r.estCost > 0 ? `${r.estCost.toLocaleString()} ฿` : 'ยังไม่ประเมินราคา'}</p>
+                  ${r.techNote ? `<p class="text-xs bg-slate-100 p-2 rounded-lg mt-2 text-slate-700">บันทึกช่าง: ${r.techNote}</p>` : ''}
+                </div>
+
+                <div class="mt-4 pt-3 border-t">
+                  ${r.status === 'รอประเมินอาการเสีย' ? `
+                    <form onsubmit="submitRepairEstimate(event, '${r.id}')" class="flex gap-2">
+                      <input type="number" id="estCost_${r.id}" required min="50" placeholder="ประเมินค่าซ่อม (บาท)" class="border rounded-xl px-3 py-1.5 text-xs flex-grow" />
+                      <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl">
+                        4.2 ส่งใบประเมินราคา
+                      </button>
+                    </form>
+                  ` : ''}
+
+                  ${r.status === 'กำลังดำเนินการซ่อม' ? `
+                    <form onsubmit="submitRepairComplete(event, '${r.id}')" class="space-y-2">
+                      <input type="text" id="techNote_${r.id}" required placeholder="ระบุรายละเอียดการซ่อมที่เสร็จสิ้น..." class="w-full border rounded-xl px-3 py-1.5 text-xs" />
+                      <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 rounded-xl">
+                        4.3 บันทึกผลการซ่อม (ซ่อมเสร็จพร้อมส่งมอบ)
+                      </button>
+                    </form>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function submitRepairEstimate(e, repId) {
+      e.preventDefault();
+      const cost = parseInt(document.getElementById(`estCost_${repId}`).value);
+      const r = db.D5_repairs.find(item => item.id === repId);
+      if (r) {
+        r.estCost = cost;
+        r.status = 'รอลูกค้ายืนยันค่าซ่อม';
+      }
+      saveDB();
+      toast(`ส่งใบประเมินค่าซ่อม ${cost.toLocaleString()} ฿ ให้ลูกค้ายืนยันแล้ว (DFD 4.2)`, 'success');
+      render();
+    }
+
+    function submitRepairComplete(e, repId) {
+      e.preventDefault();
+      const note = document.getElementById(`techNote_${repId}`).value.trim();
+      const r = db.D5_repairs.find(item => item.id === repId);
+      if (r) {
+        r.techNote = note;
+        r.status = 'ซ่อมเสร็จรอชำระเงิน';
+      }
+      saveDB();
+      toast(`บันทึกผลการซ่อม ${repId} เสร็จสมบูรณ์ (DFD 4.3)`, 'success');
+      render();
+    }
+
+    // -------------------------------------------------------------------------
+    // MANAGER / OWNER WORKSPACE (DFD 6.0, 7.0)
+    // -------------------------------------------------------------------------
+    function renderBackPromo() {
+      return `
+        <div class="space-y-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-bold text-purple-600">DFD 6.0 จัดการโปรโมชันและสิทธิ์สมาชิก (ผู้จัดการร้าน / เจ้าของร้าน)</span>
+            <h2 class="text-xl font-bold text-slate-800">กำหนดแคมเปญส่วนลด ตรวจสอบโปรโมชันหมดอายุ และระดับสมาชิก</h2>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <h3 class="font-bold text-slate-800 mb-3">6.1 บันทึกโปรโมชันใหม่ (D6)</h3>
+              <form onsubmit="handleMgrAddPromo(event)" class="space-y-3 text-sm mb-5">
+                <div class="grid grid-cols-2 gap-2">
+                  <input type="text" id="mgrPromoCode" required placeholder="โค้ด (เช่น RUN20)" class="border rounded-xl px-3 py-2 uppercase" />
+                  <input type="number" id="mgrPromoPct" required min="1" max="80" placeholder="ส่วนลด (%)" class="border rounded-xl px-3 py-2" />
+                </div>
+                <input type="text" id="mgrPromoTitle" required placeholder="รายละเอียดโปรโมชัน" class="w-full border rounded-xl px-3 py-2" />
+                <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 rounded-xl">
+                  บันทึกโปรโมชันลง D6
+                </button>
+              </form>
+
+              <h4 class="font-bold text-xs text-slate-500 uppercase mb-2">6.3 ตรวจสอบและควบคุมสถานะโปรโมชัน</h4>
+              <div class="space-y-2">
+                ${db.D6_promotions.map(p => `
+                  <div class="flex justify-between items-center p-3 rounded-xl border bg-slate-50 text-xs">
+                    <div>
+                      <span class="font-bold text-purple-700">${p.code}</span> (-${p.discountPercent}%) : ${p.title}
+                    </div>
+                    <button onclick="mgrTogglePromo('${p.id}')" class="px-2.5 py-1 rounded-lg font-bold ${p.active ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                      ${p.active ? 'เปิดใช้งาน' : 'หมดอายุ/ปิด'}
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <h3 class="font-bold text-slate-800 mb-2">6.2 คำนวณระดับสมาชิกและแต้มสะสม (D1 & D3)</h3>
+              <p class="text-xs text-slate-500 mb-4">* อัปเกรดระดับ Gold อัตโนมัติเมื่อมียอดซื้อสะสมใน D3 ตั้งแต่ 10,000 บาทขึ้นไป</p>
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 border-b text-slate-600">
+                  <tr>
+                    <th class="py-2.5 px-3">รหัส</th>
+                    <th class="py-2.5 px-3">ชื่อสมาชิก</th>
+                    <th class="py-2.5 px-3">ยอดซื้อสะสม</th>
+                    <th class="py-2.5 px-3">ระดับสมาชิก</th>
+                    <th class="py-2.5 px-3">แต้มสะสม</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y">
+                  ${db.D1_members.map(m => `
+                    <tr>
+                      <td class="py-2.5 px-3 font-mono text-xs">${m.id}</td>
+                      <td class="py-2.5 px-3 font-medium">${m.name}</td>
+                      <td class="py-2.5 px-3">${m.totalSpent.toLocaleString()} ฿</td>
+                      <td class="py-2.5 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${m.tier==='Gold'?'bg-amber-100 text-amber-800':'bg-slate-200 text-slate-700'}">${m.tier}</span></td>
+                      <td class="py-2.5 px-3 font-bold text-emerald-600">${m.points}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleMgrAddPromo(e) {
+      e.preventDefault();
+      const code = document.getElementById('mgrPromoCode').value.trim().toUpperCase();
+      const pct = parseInt(document.getElementById('mgrPromoPct').value);
+      const title = document.getElementById('mgrPromoTitle').value.trim();
+
+      db.D6_promotions.push({
+        id: 'PR0' + (db.D6_promotions.length + 1),
+        code,
+        title,
+        discountPercent: pct,
+        minTier: 'Silver',
+        active: true
+      });
+      saveDB();
+      toast(`สร้างโปรโมชัน ${code} สำเร็จ`, 'success');
+      render();
+    }
+
+    function mgrTogglePromo(id) {
+      const p = db.D6_promotions.find(item => item.id === id);
+      if (p) p.active = !p.active;
+      saveDB();
+      render();
+    }
+
+    function renderBackReports() {
+      const salesRev = db.D3_orders.reduce((s, o) => s + o.total, 0);
+      const rentRev = db.D4_rentals.reduce((s, r) => s + r.rentFee + r.fine, 0);
+      const repairRev = db.D5_repairs.filter(r => r.status.includes('ชำระ')).reduce((s, r) => s + r.estCost, 0);
+      const stockVal = db.D2_products.reduce((s, p) => s + (p.price * p.stock), 0);
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap justify-between items-center gap-4">
+            <div>
+              <span class="text-xs font-bold text-purple-600">DFD 7.0 จัดทำรายงานผู้บริหาร (Executive Reports)</span>
+              <h2 class="text-xl font-bold text-slate-800">สรุปผลการดำเนินงานร้าน SportHaus แบบเรียลไทม์</h2>
+            </div>
+            <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl">
+              🖨️ พิมพ์รายงานผู้บริหาร
+            </button>
+          </div>
+
+          <!-- KPI Cards (7.1, 7.2, 7.3) -->
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border-l-4 border-emerald-500 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">7.1 ยอดขายเรียลไทม์ (จาก D3)</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${salesRev.toLocaleString()} ฿</div>
+              <div class="text-xs text-emerald-600 mt-1">จำนวน ${db.D3_orders.length} คำสั่งซื้อ</div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border-l-4 border-indigo-500 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">7.2 รายได้ยืม-คืน & ค่าปรับ (D4)</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${rentRev.toLocaleString()} ฿</div>
+              <div class="text-xs text-indigo-600 mt-1">ทั้งหมด ${db.D4_rentals.length} สัญญายืม</div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border-l-4 border-amber-500 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">7.2 รายได้งานซ่อมบำรุง (D5)</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${repairRev.toLocaleString()} ฿</div>
+              <div class="text-xs text-amber-600 mt-1">ทั้งหมด ${db.D5_repairs.length} งานซ่อม</div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border-l-4 border-sky-500 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">7.3 มูลค่าสต็อกคงเหลือ (D2)</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${stockVal.toLocaleString()} ฿</div>
+              <div class="text-xs text-sky-600 mt-1">รวม ${db.D2_products.reduce((s,p)=>s+p.stock,0)} ชิ้นในคลัง</div>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-6">
+            <!-- 7.1 Sales Table -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <h3 class="font-bold text-slate-800 mb-3">7.1 รายงานยอดขายเรียลไทม์ (D3)</h3>
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 border-b">
+                  <tr>
+                    <th class="py-2 px-2">เลขที่บิล</th>
+                    <th class="py-2 px-2">ช่องทาง</th>
+                    <th class="py-2 px-2">ลูกค้า</th>
+                    <th class="py-2 px-2 text-right">ยอดสุทธิ</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y">
+                  ${db.D3_orders.map(o => `
+                    <tr>
+                      <td class="py-2 px-2 font-mono">${o.id}</td>
+                      <td class="py-2 px-2">${o.channel}</td>
+                      <td class="py-2 px-2">${o.customerName}</td>
+                      <td class="py-2 px-2 text-right font-bold text-emerald-600">${o.total.toLocaleString()} ฿</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <!-- 7.3 Stock Table -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <h3 class="font-bold text-slate-800 mb-3">7.3 รายงานสต็อกคงเหลือและจุดสั่งซื้อ (D2)</h3>
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 border-b">
+                  <tr>
+                    <th class="py-2 px-2">สินค้า</th>
+                    <th class="py-2 px-2 text-right">คงเหลือ</th>
+                    <th class="py-2 px-2 text-right">จุดสั่งซื้อ</th>
+                    <th class="py-2 px-2 text-center">สถานะ</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y">
+                  ${db.D2_products.map(p => `
+                    <tr>
+                      <td class="py-2 px-2 font-medium">${p.name}</td>
+                      <td class="py-2 px-2 text-right font-bold">${p.stock}</td>
+                      <td class="py-2 px-2 text-right">${p.minStock}</td>
+                      <td class="py-2 px-2 text-center">
+                        ${p.stock <= p.minStock 
+                          ? '<span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded font-bold">ใกล้หมด</span>' 
+                          : '<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">ปกติ</span>'}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Boot Application
+    if (session) setDefaultTabForRole(session.role);
+    render();
+  </script>
+</body>
+</html>
