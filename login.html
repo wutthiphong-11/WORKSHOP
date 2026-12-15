@@ -11,33 +11,38 @@
       font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
       background: #09090b;
       color: #f8fafc;
-      line-height: 1.7;
+      line-height: 1.65;
     }
-    header, footer {
-      background: linear-gradient(135deg, #09090b 0%, #1e1035 50%, #082f49 100%);
-      color: #fff;
-      text-align: center;
-      padding: 18px;
-      border-bottom: 2px solid #8b5cf6;
+    header {
+      background: rgba(12, 12, 18, 0.95);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.3);
+      padding: 14px 20px;
+    }
+    .nav-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
     .brand-header {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 12px;
+      text-decoration: none;
     }
     .brand-logo {
-      width: 48px;
-      height: 48px;
+      width: 42px;
+      height: 42px;
       object-fit: contain;
       border-radius: 10px;
       background: #000;
       border: 1.5px solid #06b6d4;
-      box-shadow: 0 0 12px rgba(6, 182, 212, 0.5);
     }
     header h1 {
       margin: 0;
-      letter-spacing: 2px;
+      font-size: 1.5rem;
+      letter-spacing: 1.5px;
       background: linear-gradient(90deg, #ffffff, #06b6d4, #8b5cf6);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -45,63 +50,61 @@
     nav ul {
       list-style: none;
       padding: 0;
-      margin: 10px 0 0;
+      margin: 0;
       display: flex;
-      justify-content: center;
-      gap: 20px;
-      flex-wrap: wrap;
+      gap: 16px;
     }
-    nav a { color: #e2e8f0; text-decoration: none; font-weight: bold; }
+    nav a { color: #e2e8f0; text-decoration: none; font-weight: 600; font-size: 0.92rem; }
     nav a:hover { color: #06b6d4; }
 
     main {
-      width: min(100% - 24px, 560px);
-      margin: 35px auto;
+      width: min(100% - 28px, 480px);
+      margin: 42px auto;
     }
     .card {
-      background: #121217;
-      padding: 26px;
-      border-radius: 14px;
-      border: 1px solid rgba(139, 92, 246, 0.4);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      background: #121218;
+      padding: 28px;
+      border-radius: 16px;
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
     }
-    h2 { color: #06b6d4; margin-top: 0; }
-    label { display: block; font-weight: bold; margin: 12px 0 4px; color: #cbd5e1; }
+    h2 { color: #fff; margin: 0 0 6px; font-size: 1.45rem; }
+    .subtitle { color: #94a3b8; font-size: 0.9rem; margin: 0 0 18px; }
+    label { display: block; font-weight: 600; margin: 12px 0 4px; color: #cbd5e1; font-size: 0.9rem; }
     input {
       width: 100%;
-      padding: 11px;
+      padding: 11px 12px;
       background: #09090b;
       border: 1px solid #3f3f46;
       border-radius: 8px;
       color: #fff;
       font: inherit;
     }
-    input:focus { outline: none; border-color: #06b6d4; box-shadow: 0 0 8px rgba(6, 182, 212, 0.3); }
+    input:focus { outline: none; border-color: #06b6d4; box-shadow: 0 0 8px rgba(6, 182, 212, 0.25); }
 
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
-    button, .button {
+    .actions { display: flex; gap: 10px; margin-top: 20px; }
+    button {
       border: 0;
       border-radius: 8px;
       padding: 11px 18px;
       font: inherit;
-      font-weight: bold;
+      font-weight: 700;
       cursor: pointer;
-      text-decoration: none;
-      display: inline-block;
     }
     .primary {
+      flex: 1;
       background: linear-gradient(90deg, #8b5cf6, #06b6d4);
       color: #09090b;
     }
     .secondary { background: #27272a; color: #fff; border: 1px solid #3f3f46; }
 
     .demo-box {
-      background: #181820;
-      border-left: 4px solid #8b5cf6;
+      background: #191922;
+      border: 1px solid rgba(139, 92, 246, 0.3);
       padding: 14px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      margin-bottom: 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 18px;
     }
     .demo-grid {
       display: grid;
@@ -110,54 +113,59 @@
       margin-top: 10px;
     }
     .demo-btn {
-      background: #27272a;
+      background: #22222c;
       color: #e2e8f0;
-      border: 1px solid #8b5cf6;
-      padding: 8px;
-      border-radius: 6px;
+      border: 1px solid #3f3f46;
+      padding: 8px 10px;
+      border-radius: 8px;
       font-size: 0.8rem;
+      font-weight: 600;
       text-align: left;
+      transition: 0.2s;
     }
-    .demo-btn:hover { background: #8b5cf6; color: #fff; }
-    .message { min-height: 26px; font-weight: bold; margin-top: 10px; }
-    a { color: #06b6d4; }
-    footer { border-top: 1px solid #8b5cf6; border-bottom: none; margin-top: 40px; font-size: 0.9rem; color: #94a3b8; }
+    .demo-btn:hover { border-color: #06b6d4; color: #22d3ee; }
+    .message { min-height: 24px; font-weight: 600; margin-top: 12px; font-size: 0.9rem; }
+    a { color: #06b6d4; text-decoration: none; }
+    footer { text-align: center; margin-top: 48px; padding: 20px; font-size: 0.85rem; color: #64748b; }
     @media (max-width: 520px) { .demo-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand-header">
-      <img src="logo.png" alt="WROK SHOP Logo" class="brand-logo" onerror="this.style.display='none'">
-      <h1>WROK SHOP</h1>
+    <div class="nav-container">
+      <a href="index.html" class="brand-header">
+        <img src="logo.png" alt="WROK SHOP Logo" class="brand-logo" onerror="this.style.display='none'">
+        <h1>WROK SHOP</h1>
+      </a>
+      <nav>
+        <ul>
+          <li><a href="index.html">หน้าร้านค้า</a></li>
+          <li><a href="signup.html">สมัครสมาชิก</a></li>
+        </ul>
+      </nav>
     </div>
-    <nav>
-      <ul>
-        <li><a href="index.html">หน้าแรก</a></li>
-        <li><a href="signup.html">สมัครสมาชิก</a></li>
-      </ul>
-    </nav>
   </header>
 
   <main>
     <section class="card">
-      <h2>เข้าสู่ระบบ (หน้าบ้าน / หลังบ้าน)</h2>
+      <h2>เข้าสู่ระบบสมาชิก</h2>
+      <p class="subtitle">เข้าสู่ระบบเพื่อสั่งซื้อสินค้า เช่ายืมอุปกรณ์ หรือจัดการร้านค้า</p>
 
       <div class="demo-box">
-        <strong style="color:#22d3ee;">คลิกเพื่อทดลองล็อกอินด่วนตามตำแหน่งงาน:</strong>
+        <strong style="color:#22d3ee;">บัญชีทดลองใช้งานด่วน:</strong>
         <div class="demo-grid">
-          <button type="button" class="demo-btn" onclick="quickFill('somchai', '123')">1. ลูกค้าหน้าบ้าน (somchai / 123)</button>
-          <button type="button" class="demo-btn" onclick="quickFill('cashier', '123')">2. แคชเชียร์หน้าร้าน (cashier / 123)</button>
-          <button type="button" class="demo-btn" onclick="quickFill('warehouse', '123')">3. คลังและซ่อมบำรุง (warehouse / 123)</button>
-          <button type="button" class="demo-btn" onclick="quickFill('manager', '123')">4. ผู้จัดการ/เจ้าของร้าน (manager / 123)</button>
+          <button type="button" class="demo-btn" onclick="quickFill('somchai', '123')">ลูกค้าทั่วไป (somchai)</button>
+          <button type="button" class="demo-btn" onclick="quickFill('cashier', '123')">พนักงานขาย POS (cashier)</button>
+          <button type="button" class="demo-btn" onclick="quickFill('warehouse', '123')">คลังและช่างซ่อม (warehouse)</button>
+          <button type="button" class="demo-btn" onclick="quickFill('manager', '123')">ผู้จัดการร้าน (manager)</button>
         </div>
       </div>
 
       <form id="loginForm">
-        <label for="username">Username</label>
+        <label for="username">ชื่อผู้ใช้งาน (Username)</label>
         <input id="username" name="username" type="text" autocomplete="username" required placeholder="กรอกชื่อผู้ใช้งาน">
 
-        <label for="password">Password</label>
+        <label for="password">รหัสผ่าน (Password)</label>
         <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน">
 
         <div class="actions">
@@ -165,18 +173,19 @@
           <button class="secondary" type="button" onclick="window.location.href='index.html'">ยกเลิก</button>
         </div>
 
-        <p><a href="#" id="forgot">ลืมรหัสผ่าน?</a></p>
+        <p style="font-size:0.88rem; margin-top:14px;"><a href="#" id="forgot">ลืมรหัสผ่าน?</a></p>
         <p class="message" id="message" aria-live="polite"></p>
       </form>
 
-      <p>ยังไม่มีบัญชีลูกค้า? <a href="signup.html">สมัครสมาชิกที่นี่</a></p>
+      <p style="font-size:0.9rem; color:#94a3b8; border-top:1px solid #27272a; padding-top:14px; margin-bottom:0;">
+        ยังไม่มีบัญชีสมาชิก? <a href="signup.html" style="font-weight:600;">สมัครสมาชิกใหม่ที่นี่</a>
+      </p>
     </section>
   </main>
 
-  <footer>&copy; 2026 WROK SHOP — ระบบบริหารจัดการร้านอุปกรณ์กีฬา</footer>
+  <footer>&copy; 2026 WROK SHOP — ศูนย์จำหน่ายและบริการอุปกรณ์กีฬาออนไลน์</footer>
 
   <script>
-    // บัญชีพนักงานหลังบ้าน + ลูกค้าเริ่มต้น
     const SYSTEM_ACCOUNTS = [
       { username: 'somchai', password: '123', fullname: 'สมชาย รักกีฬา', role: 'customer', tier: 'Gold' },
       { username: 'cashier', password: '123', fullname: 'กานดา แคชเชียร์', role: 'cashier' },
@@ -195,7 +204,6 @@
       const username = document.getElementById('username').value.trim();
       const password = document.getElementById('password').value;
 
-      // ตรวจสอบจากบัญชีระบบ + บัญชีที่สมัครใหม่ใน localStorage / sessionStorage
       let registered = [];
       try { registered = JSON.parse(localStorage.getItem('wrokshop_registered_users') || '[]'); } catch(e) {}
       const allUsers = [...SYSTEM_ACCOUNTS, ...registered];
@@ -204,7 +212,7 @@
 
       if (found) {
         sessionStorage.setItem('wrokshopActiveUser', JSON.stringify(found));
-        message.textContent = 'เข้าสู่ระบบสำเร็จ ยินดีต้อนรับ ' + found.fullname;
+        message.textContent = 'เข้าสู่ระบบสำเร็จ ยินดีต้อนรับคุณ ' + found.fullname;
         message.style.color = '#22d3ee';
         setTimeout(function() { window.location.href = 'index.html'; }, 700);
       } else {
@@ -215,7 +223,7 @@
 
     document.getElementById('forgot').addEventListener('click', function(event) {
       event.preventDefault();
-      alert('หากลืมรหัสผ่าน กรุณาติดต่อผู้จัดการร้าน WROK SHOP หรือสมัครสมาชิกใหม่');
+      alert('หากลืมรหัสผ่าน กรุณาติดต่อเจ้าหน้าที่ร้าน WROK SHOP หรือสมัครสมาชิกใหม่');
     });
   </script>
 </body>
