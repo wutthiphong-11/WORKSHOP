@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เข้าสู่ระบบ | WROK SHOP</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: #09090b;
+      color: #f8fafc;
+      line-height: 1.7;
+    }
+    header, footer {
+      background: linear-gradient(135deg, #09090b 0%, #1e1035 50%, #082f49 100%);
+      color: #fff;
+      text-align: center;
+      padding: 18px;
+      border-bottom: 2px solid #8b5cf6;
+    }
+    .brand-header {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #000;
+      border: 1.5px solid #06b6d4;
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.5);
+    }
+    header h1 {
+      margin: 0;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #ffffff, #06b6d4, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    nav ul {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    nav a { color: #e2e8f0; text-decoration: none; font-weight: bold; }
+    nav a:hover { color: #06b6d4; }
+
+    main {
+      width: min(100% - 24px, 560px);
+      margin: 35px auto;
+    }
+    .card {
+      background: #121217;
+      padding: 26px;
+      border-radius: 14px;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+    h2 { color: #06b6d4; margin-top: 0; }
+    label { display: block; font-weight: bold; margin: 12px 0 4px; color: #cbd5e1; }
+    input {
+      width: 100%;
+      padding: 11px;
+      background: #09090b;
+      border: 1px solid #3f3f46;
+      border-radius: 8px;
+      color: #fff;
+      font: inherit;
+    }
+    input:focus { outline: none; border-color: #06b6d4; box-shadow: 0 0 8px rgba(6, 182, 212, 0.3); }
+
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    button, .button {
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 18px;
+      font: inherit;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .primary {
+      background: linear-gradient(90deg, #8b5cf6, #06b6d4);
+      color: #09090b;
+    }
+    .secondary { background: #27272a; color: #fff; border: 1px solid #3f3f46; }
+
+    .demo-box {
+      background: #181820;
+      border-left: 4px solid #8b5cf6;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .demo-btn {
+      background: #27272a;
+      color: #e2e8f0;
+      border: 1px solid #8b5cf6;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      text-align: left;
+    }
+    .demo-btn:hover { background: #8b5cf6; color: #fff; }
+    .message { min-height: 26px; font-weight: bold; margin-top: 10px; }
+    a { color: #06b6d4; }
+    footer { border-top: 1px solid #8b5cf6; border-bottom: none; margin-top: 40px; font-size: 0.9rem; color: #94a3b8; }
+    @media (max-width: 520px) { .demo-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-header">
+      <img src="logo.png" alt="WROK SHOP Logo" class="brand-logo" onerror="this.style.display='none'">
+      <h1>WROK SHOP</h1>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="index.html">หน้าแรก</a></li>
+        <li><a href="signup.html">สมัครสมาชิก</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>เข้าสู่ระบบ (หน้าบ้าน / หลังบ้าน)</h2>
+
+      <div class="demo-box">
+        <strong style="color:#22d3ee;">คลิกเพื่อทดลองล็อกอินด่วนตามตำแหน่งงาน:</strong>
+        <div class="demo-grid">
+          <button type="button" class="demo-btn" onclick="quickFill('somchai', '123')">1. ลูกค้าหน้าบ้าน (somchai / 123)</button>
+          <button type="button" class="demo-btn" onclick="quickFill('cashier', '123')">2. แคชเชียร์หน้าร้าน (cashier / 123)</button>
+          <button type="button" class="demo-btn" onclick="quickFill('warehouse', '123')">3. คลังและซ่อมบำรุง (warehouse / 123)</button>
+          <button type="button" class="demo-btn" onclick="quickFill('manager', '123')">4. ผู้จัดการ/เจ้าของร้าน (manager / 123)</button>
+        </div>
+      </div>
+
+      <form id="loginForm">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" required placeholder="กรอกชื่อผู้ใช้งาน">
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน">
+
+        <div class="actions">
+          <button class="primary" type="submit">เข้าสู่ระบบ</button>
+          <button class="secondary" type="button" onclick="window.location.href='index.html'">ยกเลิก</button>
+        </div>
+
+        <p><a href="#" id="forgot">ลืมรหัสผ่าน?</a></p>
+        <p class="message" id="message" aria-live="polite"></p>
+      </form>
+
+      <p>ยังไม่มีบัญชีลูกค้า? <a href="signup.html">สมัครสมาชิกที่นี่</a></p>
+    </section>
+  </main>
+
+  <footer>&copy; 2026 WROK SHOP — ระบบบริหารจัดการร้านอุปกรณ์กีฬา</footer>
+
+  <script>
+    // บัญชีพนักงานหลังบ้าน + ลูกค้าเริ่มต้น
+    const SYSTEM_ACCOUNTS = [
+      { username: 'somchai', password: '123', fullname: 'สมชาย รักกีฬา', role: 'customer', tier: 'Gold' },
+      { username: 'cashier', password: '123', fullname: 'กานดา แคชเชียร์', role: 'cashier' },
+      { username: 'warehouse', password: '123', fullname: 'ธนากร ช่างซ่อมและคลัง', role: 'warehouse' },
+      { username: 'manager', password: '123', fullname: 'วรพล ผู้จัดการร้าน', role: 'manager' }
+    ];
+
+    function quickFill(u, p) {
+      document.getElementById('username').value = u;
+      document.getElementById('password').value = p;
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function(event) {
+      event.preventDefault();
+      const message = document.getElementById('message');
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      // ตรวจสอบจากบัญชีระบบ + บัญชีที่สมัครใหม่ใน localStorage / sessionStorage
+      let registered = [];
+      try { registered = JSON.parse(localStorage.getItem('wrokshop_registered_users') || '[]'); } catch(e) {}
+      const allUsers = [...SYSTEM_ACCOUNTS, ...registered];
+
+      const found = allUsers.find(acc => acc.username === username && acc.password === password);
+
+      if (found) {
+        sessionStorage.setItem('wrokshopActiveUser', JSON.stringify(found));
+        message.textContent = 'เข้าสู่ระบบสำเร็จ ยินดีต้อนรับ ' + found.fullname;
+        message.style.color = '#22d3ee';
+        setTimeout(function() { window.location.href = 'index.html'; }, 700);
+      } else {
+        message.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง';
+        message.style.color = '#f87171';
+      }
+    });
+
+    document.getElementById('forgot').addEventListener('click', function(event) {
+      event.preventDefault();
+      alert('หากลืมรหัสผ่าน กรุณาติดต่อผู้จัดการร้าน WROK SHOP หรือสมัครสมาชิกใหม่');
+    });
+  </script>
+</body>
+</html>

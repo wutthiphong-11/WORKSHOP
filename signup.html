@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สมัครสมาชิก | WROK SHOP</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: #09090b;
+      color: #f8fafc;
+      line-height: 1.7;
+    }
+    header, footer {
+      background: linear-gradient(135deg, #09090b 0%, #1e1035 50%, #082f49 100%);
+      color: #fff;
+      text-align: center;
+      padding: 18px;
+      border-bottom: 2px solid #8b5cf6;
+    }
+    .brand-header {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #000;
+      border: 1.5px solid #06b6d4;
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.5);
+    }
+    header h1 {
+      margin: 0;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #ffffff, #06b6d4, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    nav ul {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    nav a { color: #e2e8f0; text-decoration: none; font-weight: bold; }
+    nav a:hover { color: #06b6d4; }
+
+    main {
+      width: min(100% - 24px, 600px);
+      margin: 28px auto;
+    }
+    .card {
+      background: #121217;
+      padding: 26px;
+      border-radius: 14px;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+    h2 { color: #06b6d4; margin-top: 0; }
+    label { display: block; font-weight: bold; margin: 10px 0 4px; color: #cbd5e1; }
+    input {
+      width: 100%;
+      padding: 11px;
+      background: #09090b;
+      border: 1px solid #3f3f46;
+      border-radius: 8px;
+      color: #fff;
+      font: inherit;
+    }
+    input:focus { outline: none; border-color: #06b6d4; }
+
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    button, .button {
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 18px;
+      font: inherit;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .primary {
+      background: linear-gradient(90deg, #8b5cf6, #06b6d4);
+      color: #09090b;
+    }
+    .secondary { background: #27272a; color: #fff; border: 1px solid #3f3f46; }
+    .note {
+      background: #181820;
+      border-left: 4px solid #06b6d4;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+    .message { min-height: 26px; font-weight: bold; margin-top: 10px; }
+    footer { border-top: 1px solid #8b5cf6; border-bottom: none; margin-top: 40px; font-size: 0.9rem; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-header">
+      <img src="logo.png" alt="WROK SHOP Logo" class="brand-logo" onerror="this.style.display='none'">
+      <h1>WROK SHOP</h1>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="index.html">หน้าแรก</a></li>
+        <li><a href="login.html">เข้าสู่ระบบ</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>สมัครสมาชิกใหม่ (DFD 1.1)</h2>
+      <p class="note">สมัครสมาชิก WROK SHOP เพื่อรับสิทธิ์สั่งซื้อสินค้าออนไลน์ ยืมอุปกรณ์กีฬา แจ้งซ่อม และสะสมแต้มสมาชิก</p>
+
+      <form id="signupForm">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" minlength="3" autocomplete="username" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" minlength="3" autocomplete="new-password" required>
+
+        <label for="fullname">ชื่อ-นามสกุล</label>
+        <input id="fullname" name="fullname" type="text" autocomplete="name" required>
+
+        <label for="phone">เบอร์โทรศัพท์ (10 หลัก)</label>
+        <input id="phone" name="phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" required>
+
+        <label for="email">อีเมล</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+
+        <div class="actions">
+          <button class="primary" type="submit">ยืนยันสมัครสมาชิก</button>
+          <button class="secondary" type="button" onclick="window.location.href='index.html'">ยกเลิก</button>
+          <a class="button secondary" href="login.html">ไปหน้าเข้าสู่ระบบ</a>
+        </div>
+
+        <p class="message" id="message" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer>&copy; 2026 WROK SHOP — ระบบบริหารจัดการร้านอุปกรณ์กีฬา</footer>
+
+  <script>
+    document.getElementById('signupForm').addEventListener('submit', function(event) {
+      event.preventDefault();
+      if (!this.reportValidity()) return;
+
+      const newAccount = {
+        username: document.getElementById('username').value.trim(),
+        password: document.getElementById('password').value,
+        fullname: document.getElementById('fullname').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        role: 'customer',
+        tier: 'Silver'
+      };
+
+      let registered = [];
+      try { registered = JSON.parse(localStorage.getItem('wrokshop_registered_users') || '[]'); } catch(e) {}
+      registered.push(newAccount);
+      localStorage.setItem('wrokshop_registered_users', JSON.stringify(registered));
+
+      document.getElementById('message').textContent = 'สมัครสมาชิกสำเร็จ กำลังไปหน้าเข้าสู่ระบบ...';
+      document.getElementById('message').style.color = '#22d3ee';
+      setTimeout(function() { window.location.href = 'login.html'; }, 700);
+    });
+  </script>
+</body>
+</html>
