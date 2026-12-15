@@ -3,150 +3,283 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WROK SHOP | ศูนย์รวมอุปกรณ์กีฬาครบวงจร</title>
+  <title>WROK SHOP | ร้านจำหน่าย ยืม-คืน และซ่อมบำรุงอุปกรณ์กีฬาออนไลน์</title>
   <style>
     :root {
-      --bg-dark: #09090b;
-      --bg-card: #121217;
-      --bg-card-alt: #181820;
-      --neon-purple: #8b5cf6;
-      --neon-purple-dark: #6d28d9;
-      --neon-cyan: #06b6d4;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border-glow: rgba(139, 92, 246, 0.35);
+      --bg-main: #09090b;
+      --bg-surface: #121218;
+      --bg-elevated: #191922;
+      --primary: #8b5cf6;
+      --primary-hover: #7c3aed;
+      --accent: #06b6d4;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border-color: rgba(139, 92, 246, 0.28);
     }
 
     * { box-sizing: border-box; }
     body {
       font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
-      background: var(--bg-dark);
-      color: var(--text-main);
+      background: var(--bg-main);
+      color: var(--text-primary);
       margin: 0;
-      line-height: 1.7;
+      line-height: 1.65;
     }
 
-    /* Header & Logo Theme */
-    header {
-      background: linear-gradient(135deg, #09090b 0%, #1e1035 50%, #082f49 100%);
-      border-bottom: 2px solid var(--neon-purple);
-      box-shadow: 0 4px 20px rgba(139, 92, 246, 0.25);
+    /* Top Announcement Bar */
+    .top-bar {
+      background: linear-gradient(90deg, #6d28d9, #0891b2);
+      color: #fff;
       text-align: center;
-      padding: 20px 16px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      letter-spacing: 0.4px;
+    }
+
+    /* Navbar */
+    header {
+      background: rgba(12, 12, 18, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 14px 20px;
+    }
+
+    .nav-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
     }
 
     .brand-header {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 14px;
-      margin-bottom: 6px;
+      gap: 12px;
+      text-decoration: none;
     }
 
     .brand-logo {
-      width: 58px;
-      height: 58px;
+      width: 44px;
+      height: 44px;
       object-fit: contain;
-      border-radius: 12px;
+      border-radius: 10px;
       background: #000;
-      border: 1.5px solid var(--neon-cyan);
-      box-shadow: 0 0 14px rgba(6, 182, 212, 0.5);
-      padding: 3px;
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.45);
+      padding: 2px;
     }
 
-    header h1 {
+    .brand-title {
       margin: 0;
-      font-size: 2rem;
-      letter-spacing: 2px;
-      background: linear-gradient(90deg, #ffffff, var(--neon-cyan), var(--neon-purple));
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      background: linear-gradient(90deg, #ffffff, var(--accent), var(--primary));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       text-transform: uppercase;
     }
 
-    .user-status {
-      background: rgba(18, 18, 23, 0.9);
-      padding: 8px 16px;
-      font-size: 0.95rem;
+    nav ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
       display: flex;
-      justify-content: center;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-      border-radius: 8px;
-      max-width: 850px;
-      margin: 10px auto 0;
-      border: 1px solid var(--border-glow);
+      gap: 8px;
     }
 
-    .user-status span { font-weight: bold; color: var(--neon-cyan); }
+    nav a, nav button.nav-tab {
+      color: #e2e8f0;
+      text-decoration: none;
+      background: transparent;
+      border: 1px solid transparent;
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 8px 14px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    nav a:hover, nav button.nav-tab:hover, nav button.nav-tab.active {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: rgba(139, 92, 246, 0.45);
+      color: var(--accent);
+    }
+
+    .nav-cta {
+      background: linear-gradient(90deg, var(--primary), var(--accent)) !important;
+      color: #09090b !important;
+      font-weight: 700 !important;
+    }
+
+    .user-status-bar {
+      max-width: 1180px;
+      margin: 10px auto 0;
+      padding: 8px 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
     .role-tag {
-      background: var(--neon-purple-dark);
-      color: #fff;
+      background: rgba(139, 92, 246, 0.25);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.5);
       padding: 2px 10px;
       border-radius: 20px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
+      margin-left: 6px;
     }
 
     .logout-btn {
-      background: #dc2626;
-      color: white;
+      background: #ef4444;
+      color: #fff;
       border: none;
       padding: 5px 12px;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: bold;
-    }
-    .logout-btn:hover { background: #b91c1c; }
-
-    nav ul {
-      list-style: none;
-      padding: 0;
-      margin: 14px 0 0;
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px 22px;
-    }
-    nav a, nav button.nav-tab {
-      color: #e2e8f0;
-      text-decoration: none;
-      background: none;
-      border: none;
-      font: inherit;
+      font-size: 0.82rem;
       font-weight: 600;
-      cursor: pointer;
-      padding: 6px 12px;
-      border-radius: 6px;
-      transition: 0.2s;
     }
-    nav a:hover, nav button.nav-tab:hover, nav button.nav-tab.active {
-      background: rgba(139, 92, 246, 0.25);
-      color: var(--neon-cyan);
-    }
+    .logout-btn:hover { background: #dc2626; }
 
+    /* Main Container */
     main {
-      width: min(100% - 30px, 1100px);
-      margin: 25px auto;
+      max-width: 1180px;
+      margin: 24px auto;
+      padding: 0 18px;
     }
 
-    section {
-      background: var(--bg-card);
-      padding: 22px;
-      margin-bottom: 22px;
+    /* Hero Banner (E-Commerce Style) */
+    .hero-banner {
+      background: radial-gradient(circle at top right, rgba(6, 182, 212, 0.18), transparent 45%),
+                  linear-gradient(135deg, #13111c 0%, #1e1436 55%, #0b2538 100%);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 36px 28px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-content { max-width: 640px; }
+    .hero-pill {
+      display: inline-block;
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .hero-banner h2 {
+      font-size: 2rem;
+      margin: 0 0 10px;
+      line-height: 1.25;
+      color: #fff;
+      border: none;
+      padding: 0;
+    }
+    .hero-banner p {
+      color: #cbd5e1;
+      margin: 0 0 20px;
+      font-size: 1rem;
+    }
+
+    /* Store Stats Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .stat-box {
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      display: block;
+    }
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    section.panel {
+      background: var(--bg-surface);
+      padding: 24px;
+      margin-bottom: 24px;
       border-radius: 14px;
-      border: 1px solid var(--border-glow);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     }
 
-    h2 {
-      color: var(--neon-cyan);
-      margin-top: 0;
-      border-bottom: 1px solid rgba(6, 182, 212, 0.25);
-      padding-bottom: 8px;
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 12px;
     }
-    h3 { color: #c4b5fd; margin-top: 0; }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: #fff;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: var(--bg-elevated);
+      color: #cbd5e1;
+      border: 1px solid #2e2e3a;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .pill-btn.active, .pill-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
 
     .grid-2 {
       display: grid;
@@ -156,36 +289,100 @@
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
+      gap: 18px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    /* Product Cards (Shopee / Game Topup / E-Commerce Card Style) */
+    .product-card {
+      background: var(--bg-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 24px rgba(6, 182, 212, 0.18);
+    }
+    .product-thumb {
+      height: 130px;
+      background: linear-gradient(135deg, #1e1b4b, #0f172a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      position: relative;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .product-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(9, 9, 11, 0.8);
+      color: var(--accent);
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .product-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      justify-content: space-between;
+    }
+    .product-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      margin: 0 0 6px;
+    }
+    .product-meta {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+    .product-price {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 12px;
     }
 
     .card-item {
-      background: var(--bg-card-alt);
+      background: var(--bg-elevated);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 12px;
-      padding: 16px;
-      transition: 0.2s;
-    }
-    .card-item:hover {
-      border-color: var(--neon-cyan);
-      box-shadow: 0 0 14px rgba(6, 182, 212, 0.2);
+      padding: 18px;
     }
 
     .btn {
       display: inline-block;
-      background: linear-gradient(90deg, var(--neon-purple), var(--neon-cyan));
+      text-align: center;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
       color: #09090b;
-      font-weight: bold;
+      font-weight: 700;
       text-decoration: none;
       border: none;
-      padding: 9px 16px;
+      padding: 10px 16px;
       border-radius: 8px;
       cursor: pointer;
       font-size: 0.9rem;
-      margin-right: 6px;
-      margin-top: 6px;
+      transition: opacity 0.2s;
     }
     .btn:hover { opacity: 0.9; }
+    .btn-full { width: 100%; }
     .btn-secondary {
       background: #27272a;
       color: #fff;
@@ -194,9 +391,10 @@
     .btn-secondary:hover { background: #3f3f46; }
     .btn-danger { background: #dc2626; color: #fff; }
 
+    label { display: block; font-size: 0.9rem; font-weight: 600; color: #cbd5e1; margin-top: 8px; }
     input, select, textarea {
       width: 100%;
-      padding: 10px;
+      padding: 10px 12px;
       margin: 6px 0 12px;
       background: #09090b;
       border: 1px solid #3f3f46;
@@ -206,7 +404,7 @@
     }
     input:focus, select:focus, textarea:focus {
       outline: none;
-      border-color: var(--neon-cyan);
+      border-color: var(--accent);
     }
 
     table {
@@ -216,80 +414,88 @@
       font-size: 0.9rem;
     }
     th, td {
-      padding: 10px;
+      padding: 11px 10px;
       border-bottom: 1px solid #27272a;
       text-align: left;
     }
-    th { background: #181820; color: var(--neon-cyan); }
+    th { background: #191922; color: var(--accent); }
 
     .badge {
       display: inline-block;
-      padding: 2px 10px;
+      padding: 3px 10px;
       border-radius: 12px;
-      font-size: 0.78rem;
-      font-weight: bold;
+      font-size: 0.76rem;
+      font-weight: 700;
     }
-    .badge-ok { background: rgba(6, 182, 212, 0.2); color: #22d3ee; }
-    .badge-warn { background: rgba(139, 92, 246, 0.25); color: #c4b5fd; }
-    .badge-danger { background: rgba(220, 38, 38, 0.25); color: #fca5a5; }
+    .badge-ok { background: rgba(6, 182, 212, 0.18); color: #22d3ee; }
+    .badge-warn { background: rgba(139, 92, 246, 0.22); color: #c4b5fd; }
+    .badge-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
 
     footer {
       background: #050507;
-      border-top: 1px solid var(--neon-purple);
-      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+      color: var(--text-secondary);
       text-align: center;
-      padding: 18px;
-      margin-top: 40px;
-      font-size: 0.9rem;
+      padding: 24px 16px;
+      margin-top: 48px;
+      font-size: 0.88rem;
     }
 
-    @media (max-width: 768px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
-      header h1 { font-size: 1.5rem; }
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .hero-banner h2 { font-size: 1.5rem; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand-header">
-      <img src="logo.png" alt="WROK SHOP Logo" class="brand-logo" onerror="this.style.display='none'">
-      <h1>WROK SHOP</h1>
-    </div>
-    <div style="font-size: 0.9rem; color: #cbd5e1;">ระบบจำหน่าย ยืม-คืน และซ่อมบำรุงอุปกรณ์กีฬา</div>
+  <div class="top-bar">
+    ⚡ โปรโมชันพิเศษ! สมาชิกใหม่ใช้โค้ด <strong>WROK10</strong> รับส่วนลดทันที 10% ทุกคำสั่งซื้อออนไลน์
+  </div>
 
-    <div class="user-status" id="userStatusContainer" style="display: none;">
-      <div>ผู้ใช้งาน: <span id="loggedUser"></span> <span class="role-tag" id="loggedRole"></span></div>
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand-header">
+        <img src="logo.png" alt="WROK SHOP Logo" class="brand-logo" onerror="this.style.display='none'">
+        <h1 class="brand-title">WROK SHOP</h1>
+      </a>
+
+      <nav aria-label="เมนูหลัก" id="mainNav">
+        <ul>
+          <li><a href="index.html">หน้าแรก</a></li>
+          <li><a href="signup.html" id="navSignup">สมัครสมาชิก</a></li>
+          <li><a href="login.html" id="navLogin" class="nav-cta">เข้าสู่ระบบ</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="user-status-bar" id="userStatusContainer" style="display: none;">
+      <div>ผู้ใช้งาน: <strong id="loggedUser" style="color:#22d3ee;"></strong> <span class="role-tag" id="loggedRole"></span></div>
       <button class="logout-btn" id="logoutBtn">ออกจากระบบ</button>
     </div>
-
-    <nav aria-label="เมนูหลัก" id="mainNav">
-      <ul>
-        <li><a href="index.html">หน้าแรก</a></li>
-        <li><a href="signup.html" id="navSignup">สมัครสมาชิก</a></li>
-        <li><a href="login.html" id="navLogin">เข้าสู่ระบบ (หน้าบ้าน / หลังบ้าน)</a></li>
-      </ul>
-    </nav>
   </header>
 
   <main id="appMain"></main>
 
   <footer>
-    <p>&copy; 2026 WROK SHOP — ระบบบริหารจัดการร้านอุปกรณ์กีฬา (โครงสร้าง DFD 1.0 - 7.0)</p>
+    <p style="margin:0 0 6px; color:#e2e8f0; font-weight:600;">WROK SHOP — ศูนย์จำหน่าย ให้เช่ายืม และซ่อมบำรุงอุปกรณ์กีฬาออนไลน์ครบวงจร</p>
+    <p style="margin:0;">&copy; 2026 WROK SHOP. All Rights Reserved.</p>
   </footer>
 
   <script>
-    // =========================================================================
-    // 1. ฐานข้อมูลจำลอง D1 - D6 (เก็บใน localStorage เพื่อให้ข้อมูลเชื่อมกันทุกหน้า)
-    // =========================================================================
+    // ฐานข้อมูลจำลองใน localStorage
     const DEFAULT_DB = {
       D1_members: [
         { username: 'somchai', password: '123', fullname: 'สมชาย รักกีฬา', role: 'customer', tier: 'Gold', points: 450, totalSpent: 12500, phone: '0812345678', email: 'somchai@email.com' }
       ],
       D2_products: [
-        { id: 'P001', name: 'รองเท้าวิ่ง Carbon Pro X', category: 'รองเท้า', price: 4500, stock: 12, minStock: 5, rentable: false, rentRate: 0 },
-        { id: 'P002', name: 'ไม้เทนนิส AeroStrike 300g', category: 'แร็กเกต', price: 3200, stock: 4, minStock: 5, rentable: true, rentRate: 250 },
-        { id: 'P003', name: 'ลูกบาสเกตบอลหนังแท้ Official', category: 'ลูกกีฬา', price: 1200, stock: 20, minStock: 8, rentable: true, rentRate: 100 },
-        { id: 'P004', name: 'ชุดดัมเบลปรับน้ำหนัก 20kg', category: 'ฟิตเนส', price: 2800, stock: 2, minStock: 3, rentable: false, rentRate: 0 }
+        { id: 'P001', icon: '👟', name: 'รองเท้าวิ่ง Carbon Pro X', category: 'รองเท้ากีฬา', price: 4500, stock: 12, minStock: 5, rentable: false, rentRate: 0 },
+        { id: 'P002', icon: '🎾', name: 'ไม้เทนนิส AeroStrike 300g', category: 'แร็กเกต', price: 3200, stock: 4, minStock: 5, rentable: true, rentRate: 250 },
+        { id: 'P003', icon: '🏀', name: 'ลูกบาสเกตบอลหนังแท้ Official', category: 'ลูกกีฬา', price: 1200, stock: 20, minStock: 8, rentable: true, rentRate: 100 },
+        { id: 'P004', icon: '🏋️', name: 'ชุดดัมเบลปรับน้ำหนัก 20kg', category: 'ฟิตเนส', price: 2800, stock: 2, minStock: 3, rentable: false, rentRate: 0 }
       ],
       D3_orders: [
         { id: 'ORD-1001', buyer: 'สมชาย รักกีฬา', item: 'รองเท้าวิ่ง Carbon Pro X (x1)', total: 4275, method: 'โอนผ่านธนาคาร', status: 'ชำระเงินและส่งมอบแล้ว', date: '2026-12-14' }
@@ -314,15 +520,15 @@
     try { activeUser = JSON.parse(activeUserRaw); } catch(e) {}
 
     const roleNames = {
-      customer: 'ลูกค้า / สมาชิก (หน้าบ้าน)',
-      cashier: 'พนักงานขายและแคชเชียร์ (หลังบ้าน)',
-      warehouse: 'เจ้าหน้าที่คลังและซ่อมบำรุง (หลังบ้าน)',
-      manager: 'ผู้จัดการร้าน / เจ้าของร้าน (หลังบ้าน)'
+      customer: 'สมาชิก / ลูกค้า',
+      cashier: 'พนักงานขายหน้าร้าน (POS)',
+      warehouse: 'ฝ่ายคลังสินค้าและช่างซ่อม',
+      manager: 'ผู้จัดการร้าน'
     };
 
     let currentView = 'home';
+    let selectedCategory = 'ทั้งหมด';
 
-    // ตั้งค่าแถบสถานะผู้ใช้งาน
     if (activeUser) {
       document.getElementById('userStatusContainer').style.display = 'flex';
       document.getElementById('loggedUser').textContent = `${activeUser.fullname} (${activeUser.username})`;
@@ -340,29 +546,29 @@
 
     function buildRoleMenu(role) {
       const navUl = document.querySelector('#mainNav ul');
-      let items = `<li><button class="nav-tab active" onclick="switchTab('home', this)">หน้าหลัก</button></li>`;
+      let items = `<li><button class="nav-tab active" onclick="switchTab('home', this)">หน้าร้านค้า</button></li>`;
       if (role === 'customer') {
         items += `
-          <li><button class="nav-tab" onclick="switchTab('shop', this)">1.3/2.0 ซื้อสินค้าออนไลน์</button></li>
-          <li><button class="nav-tab" onclick="switchTab('rent', this)">3.0 ยืมอุปกรณ์กีฬา</button></li>
-          <li><button class="nav-tab" onclick="switchTab('repair', this)">4.0 แจ้งซ่อมอุปกรณ์</button></li>
-          <li><button class="nav-tab" onclick="switchTab('status', this)">1.2/1.4 ติดตามสถานะ</button></li>
+          <li><button class="nav-tab" onclick="switchTab('shop', this)">สั่งซื้อสินค้า</button></li>
+          <li><button class="nav-tab" onclick="switchTab('rent', this)">เช่ายืมอุปกรณ์</button></li>
+          <li><button class="nav-tab" onclick="switchTab('repair', this)">บริการส่งซ่อม</button></li>
+          <li><button class="nav-tab" onclick="switchTab('status', this)">ประวัติและสถานะ</button></li>
         `;
       } else if (role === 'cashier') {
         items += `
-          <li><button class="nav-tab" onclick="switchTab('pos', this)">2.0 ขายหน้าร้าน POS & ส่งมอบ</button></li>
-          <li><button class="nav-tab" onclick="switchTab('cashier_rent', this)">3.0 ยืม-คืน & ค่าปรับ</button></li>
-          <li><button class="nav-tab" onclick="switchTab('cashier_repair', this)">4.1/4.4 รับแจ้งซ่อม & รับชำระ</button></li>
+          <li><button class="nav-tab" onclick="switchTab('pos', this)">ขายหน้าร้าน (POS)</button></li>
+          <li><button class="nav-tab" onclick="switchTab('cashier_rent', this)">รับคืนและค่าปรับ</button></li>
+          <li><button class="nav-tab" onclick="switchTab('cashier_repair', this)">รับแจ้งซ่อมและชำระเงิน</button></li>
         `;
       } else if (role === 'warehouse') {
         items += `
-          <li><button class="nav-tab" onclick="switchTab('stock', this)">5.0 จัดการสต็อกสินค้า</button></li>
-          <li><button class="nav-tab" onclick="switchTab('tech_repair', this)">4.2/4.3 ประเมินอาการ & บันทึกซ่อม</button></li>
+          <li><button class="nav-tab" onclick="switchTab('stock', this)">จัดการคลังสินค้า</button></li>
+          <li><button class="nav-tab" onclick="switchTab('tech_repair', this)">ประเมินและบันทึกซ่อม</button></li>
         `;
       } else if (role === 'manager') {
         items += `
-          <li><button class="nav-tab" onclick="switchTab('reports', this)">7.0 รายงานผู้บริหารเรียลไทม์</button></li>
-          <li><button class="nav-tab" onclick="switchTab('promo', this)">6.0 โปรโมชัน & สิทธิ์สมาชิก</button></li>
+          <li><button class="nav-tab" onclick="switchTab('reports', this)">รายงานยอดขายและสรุปผล</button></li>
+          <li><button class="nav-tab" onclick="switchTab('promo', this)">จัดการโปรโมชัน</button></li>
         `;
       }
       navUl.innerHTML = items;
@@ -375,98 +581,174 @@
       renderPage();
     }
 
-    // =========================================================================
-    // 2. RENDER CONTENT ตามสถานะล็อกอินและตำแหน่งงาน
-    // =========================================================================
+    function filterCat(cat) {
+      selectedCategory = cat;
+      renderPage();
+    }
+
+    function renderProductGrid(isLoggedIn) {
+      const categories = ['ทั้งหมด', ...new Set(db.D2_products.map(p => p.category))];
+      const filtered = selectedCategory === 'ทั้งหมด'
+        ? db.D2_products
+        : db.D2_products.filter(p => p.category === selectedCategory);
+
+      return `
+        <section class="panel">
+          <div class="section-header">
+            <h2>สินค้าและอุปกรณ์กีฬาแนะนำ</h2>
+            <div class="filter-pills">
+              ${categories.map(c => `<button class="pill-btn ${selectedCategory === c ? 'active' : ''}" onclick="filterCat('${c}')">${c}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="grid-4">
+            ${filtered.map(p => `
+              <div class="product-card">
+                <div class="product-thumb">
+                  <span class="product-tag">${p.category}</span>
+                  <span>${p.icon || '🏅'}</span>
+                </div>
+                <div class="product-body">
+                  <div>
+                    <h3 class="product-title">${p.name}</h3>
+                    <div class="product-meta">
+                      สถานะ: <span class="badge ${p.stock > p.minStock ? 'badge-ok' : 'badge-danger'}">พร้อมส่ง ${p.stock} ชิ้น</span>
+                      ${p.rentable ? `<br><span style="color:#c4b5fd;">• เปิดให้เช่ายืม ${p.rentRate} ฿/วัน</span>` : ''}
+                    </div>
+                  </div>
+                  <div>
+                    <div class="product-price">฿${p.price.toLocaleString()}</div>
+                    ${isLoggedIn
+                      ? `<button class="btn btn-full" onclick="quickSelectBuy('${p.id}')">สั่งซื้อสินค้านี้</button>`
+                      : `<a class="btn btn-full" href="login.html">เข้าสู่ระบบเพื่อสั่งซื้อ</a>`
+                    }
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function quickSelectBuy(prodId) {
+      if (activeUser && activeUser.role === 'customer') {
+        currentView = 'shop';
+        renderPage();
+        const sel = document.getElementById('cBuyProd');
+        if (sel) sel.value = prodId;
+      } else {
+        alert('กรุณาเข้าสู่ระบบด้วยบัญชีลูกค้าเพื่อสั่งซื้อสินค้าออนไลน์');
+      }
+    }
+
     function renderPage() {
       const main = document.getElementById('appMain');
 
-      // กรณียังไม่ได้เข้าสู่ระบบ (แสดงหน้าร้านสาธารณะ + ทางเข้าล็อกอิน/สมัครสมาชิก)
+      // กรณียังไม่ได้เข้าสู่ระบบ (หน้าร้านอีคอมเมิร์ซสาธารณะ)
       if (!activeUser) {
         main.innerHTML = `
-          <section>
-            <h2>ยินดีต้อนรับสู่ WROK SHOP</h2>
-            <p>ศูนย์จำหน่ายอุปกรณ์กีฬา บริการให้ยืม-คืนอุปกรณ์ และศูนย์ซ่อมบำรุงมาตรฐานครบวงจร กรุณาเข้าสู่ระบบเพื่อสั่งซื้อ ยืมอุปกรณ์ แจ้งซ่อม หรือเข้าใช้งานระบบหลังบ้านตามตำแหน่งงาน</p>
-            <p>
-              <a class="btn" href="login.html">เข้าสู่ระบบ (หน้าบ้าน / หลังบ้าน)</a>
-              <a class="btn btn-secondary" href="signup.html">สมัครสมาชิกใหม่ (DFD 1.1)</a>
-            </p>
-          </section>
-
-          <section>
-            <h2>รายการสินค้าและอุปกรณ์กีฬาแนะนำ (DFD 1.3 ค้นหาสินค้าและตรวจสอบสต็อก)</h2>
-            <div class="grid-2">
-              ${db.D2_products.map(p => `
-                <div class="card-item">
-                  <h3>${p.name}</h3>
-                  <p><strong>หมวดหมู่:</strong> ${p.category} | <strong>รหัส:</strong> ${p.id}</p>
-                  <p><strong>ราคาจำหน่าย:</strong> <span style="color:#22d3ee; font-size:1.1rem; font-weight:bold;">${p.price.toLocaleString()} บาท</span></p>
-                  <p><strong>สถานะสต็อก:</strong> <span class="badge ${p.stock > p.minStock ? 'badge-ok' : 'badge-danger'}">คงเหลือ ${p.stock} ชิ้น</span>
-                     ${p.rentable ? `<span class="badge badge-warn">เปิดให้ยืม ${p.rentRate} บาท/วัน</span>` : ''}</p>
-                  <a class="btn" href="login.html">เข้าสู่ระบบเพื่อสั่งซื้อ / ยืม</a>
-                </div>
-              `).join('')}
+          <div class="hero-banner">
+            <div class="hero-content">
+              <span class="hero-pill">OFFICIAL SPORTS STORE & SERVICE</span>
+              <h2>ช้อปอุปกรณ์กีฬาของแท้ พร้อมบริการเช่ายืมและซ่อมบำรุงครบวงจร</h2>
+              <p>คัดสรรอุปกรณ์กีฬาคุณภาพสูง ส่งไวทั่วประเทศ สมัครสมาชิกวันนี้รับส่วนลดทันที พร้อมระบบติดตามสถานะคำสั่งซื้อ งานยืม และงานซ่อมแบบเรียลไทม์</p>
+              <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                <a class="btn" href="login.html">เข้าสู่ระบบเพื่อสั่งซื้อ</a>
+                <a class="btn btn-secondary" href="signup.html">สมัครสมาชิกฟรี</a>
+              </div>
             </div>
-          </section>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-box">
+              <span class="stat-num">${db.D2_products.length}+</span>
+              <span class="stat-label">รายการสินค้าพร้อมส่ง</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num">100%</span>
+              <span class="stat-label">สินค้าลิขสิทธิ์แท้รับประกันศูนย์</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num">24/7</span>
+              <span class="stat-label">สั่งซื้อและเช่ายืมออนไลน์</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num">PRO CARE</span>
+              <span class="stat-label">ศูนย์ซ่อมและขึ้นเอ็นมาตรฐาน</span>
+            </div>
+          </div>
+
+          ${renderProductGrid(false)}
         `;
         return;
       }
 
-      // กรณีล็อกอินแล้ว แสดงหน้าตามเมนูที่เลือก
+      // กรณีล็อกอินแล้ว
       if (currentView === 'home') {
         main.innerHTML = `
-          <section>
-            <h2>แผงควบคุมหลัก — ${roleNames[activeUser.role]}</h2>
-            <p>สวัสดีคุณ <strong>${activeUser.fullname}</strong> คุณสามารถเลือกเมนูด้านบนเพื่อใช้งานระบบตามสิทธิ์ตำแหน่งงานของคุณได้ทันที</p>
-            <div class="grid-3">
-              <div class="card-item">
-                <h3>📦 สินค้าในคลัง (D2)</h3>
-                <p style="font-size:1.4rem; font-weight:bold; color:#22d3ee;">${db.D2_products.length} รายการ</p>
-              </div>
-              <div class="card-item">
-                <h3>🧾 คำสั่งซื้อทั้งหมด (D3)</h3>
-                <p style="font-size:1.4rem; font-weight:bold; color:#c4b5fd;">${db.D3_orders.length} รายการ</p>
-              </div>
-              <div class="card-item">
-                <h3>🛠️ งานยืม-คืน & ซ่อม (D4/D5)</h3>
-                <p style="font-size:1.4rem; font-weight:bold; color:#22d3ee;">${db.D4_rentals.length + db.D5_repairs.length} รายการ</p>
-              </div>
+          <div class="hero-banner" style="padding:26px;">
+            <div class="hero-content">
+              <span class="hero-pill">ยินดีต้อนรับสู่ WROK SHOP</span>
+              <h2>สวัสดีคุณ ${activeUser.fullname}</h2>
+              <p style="margin-bottom:0;">เลือกเลือกซื้อสินค้า เช่ายืมอุปกรณ์ แจ้งซ่อม หรือจัดการระบบร้านค้าได้จากเมนูด้านบน</p>
             </div>
-          </section>
+          </div>
+
+          <div class="stats-strip" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+            <div class="stat-box">
+              <span class="stat-num">${db.D2_products.length}</span>
+              <span class="stat-label">รายการสินค้าในร้าน</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num">${db.D3_orders.length}</span>
+              <span class="stat-label">คำสั่งซื้อทั้งหมด</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num">${db.D4_rentals.length + db.D5_repairs.length}</span>
+              <span class="stat-label">รายการยืม-คืนและซ่อมบำรุง</span>
+            </div>
+          </div>
+
+          ${renderProductGrid(true)}
         `;
       } else if (currentView === 'shop') {
         main.innerHTML = `
-          <section>
-            <h2>1.3 & 2.0 สั่งซื้อสินค้าออนไลน์และชำระเงินผ่านธนาคาร</h2>
+          <section class="panel">
+            <div class="section-header">
+              <h2>สั่งซื้อสินค้าออนไลน์</h2>
+            </div>
             <div class="grid-2">
               <div class="card-item">
-                <h3>แบบฟอร์มสั่งซื้อสินค้า (DFD 2.1 - 2.3)</h3>
+                <h3 style="margin-top:0; color:#22d3ee;">รายละเอียดคำสั่งซื้อ</h3>
                 <form onsubmit="customerBuy(event)">
-                  <label>เลือกสินค้า</label>
+                  <label>เลือกสินค้าที่ต้องการ</label>
                   <select id="cBuyProd">
-                    ${db.D2_products.filter(p => p.stock > 0).map(p => `<option value="${p.id}">${p.name} - ${p.price.toLocaleString()} บาท (เหลือ ${p.stock})</option>`).join('')}
+                    ${db.D2_products.filter(p => p.stock > 0).map(p => `<option value="${p.id}">${p.name} — ฿${p.price.toLocaleString()} (คงเหลือ ${p.stock} ชิ้น)</option>`).join('')}
                   </select>
-                  <label>จำนวน</label>
+                  <label>จำนวนสินค้า</label>
                   <input type="number" id="cBuyQty" value="1" min="1" max="10" required>
-                  <label>โค้ดส่วนลดโปรโมชัน (D6)</label>
+                  <label>โค้ดส่วนลดโปรโมชัน</label>
                   <select id="cBuyPromo">
-                    <option value="">ไม่ใช้ส่วนลด</option>
-                    ${db.D6_promotions.filter(p => p.active).map(p => `<option value="${p.code}">${p.code} - ลด ${p.percent}%</option>`).join('')}
+                    <option value="">ไม่ใช้โค้ดส่วนลด</option>
+                    ${db.D6_promotions.filter(p => p.active).map(p => `<option value="${p.code}">${p.code} — ลด ${p.percent}%</option>`).join('')}
                   </select>
-                  <label>ช่องทางชำระเงิน (ธนาคาร / ระบบชำระเงิน)</label>
+                  <label>ช่องทางการชำระเงิน</label>
                   <select id="cBuyMethod">
                     <option value="โอนผ่านธนาคาร (QR PromptPay)">โอนผ่านธนาคาร (QR PromptPay)</option>
                     <option value="บัตรเครดิต / เดบิต">บัตรเครดิต / เดบิต</option>
                   </select>
-                  <button class="btn" type="submit">ยืนยันการสั่งซื้อและชำระเงิน (ออกใบเสร็จ 2.4)</button>
+                  <button class="btn btn-full" type="submit">ยืนยันการสั่งซื้อและชำระเงิน</button>
                 </form>
               </div>
               <div class="card-item">
-                <h3>โปรโมชันและสิทธิ์สมาชิกของคุณ (DFD 1.5)</h3>
-                <p><strong>ชื่อสมาชิก:</strong> ${activeUser.fullname}</p>
+                <h3 style="margin-top:0; color:#c4b5fd;">สิทธิพิเศษและโค้ดส่วนลดสมาชิก</h3>
+                <p><strong>ผู้สั่งซื้อ:</strong> ${activeUser.fullname}</p>
                 <p><strong>ระดับสมาชิก:</strong> <span class="badge badge-warn">${activeUser.tier || 'Silver'}</span></p>
-                <ul>
-                  ${db.D6_promotions.filter(p => p.active).map(p => `<li>โค้ด <strong>${p.code}</strong>: ${p.title}</li>`).join('')}
+                <hr style="border-color:#27272a; margin:14px 0;">
+                <p style="font-weight:600; color:#fff;">โค้ดส่วนลดที่ใช้ได้ตอนนี้:</p>
+                <ul style="padding-left:20px; color:#cbd5e1;">
+                  ${db.D6_promotions.filter(p => p.active).map(p => `<li>โค้ด <strong style="color:#22d3ee;">${p.code}</strong>: ${p.title}</li>`).join('')}
                 </ul>
               </div>
             </div>
@@ -474,88 +756,100 @@
         `;
       } else if (currentView === 'rent') {
         main.innerHTML = `
-          <section>
-            <h2>3.0 ขอยืมอุปกรณ์กีฬาออนไลน์ (DFD 3.1 - 3.2)</h2>
-            <form onsubmit="customerRent(event)" style="max-width:500px;">
-              <label>เลือกอุปกรณ์ที่เปิดให้ยืม</label>
+          <section class="panel">
+            <div class="section-header">
+              <h2>บริการเช่ายืมอุปกรณ์กีฬา</h2>
+            </div>
+            <form onsubmit="customerRent(event)" style="max-width:520px;">
+              <label>เลือกอุปกรณ์กีฬาที่เปิดให้เช่ายืม</label>
               <select id="cRentProd">
-                ${db.D2_products.filter(p => p.rentable && p.stock > 0).map(p => `<option value="${p.id}">${p.name} (ค่าเช่า ${p.rentRate} บาท/วัน | ว่าง ${p.stock})</option>`).join('')}
+                ${db.D2_products.filter(p => p.rentable && p.stock > 0).map(p => `<option value="${p.id}">${p.name} (ค่าบริการ ฿${p.rentRate}/วัน | ว่าง ${p.stock} ชิ้น)</option>`).join('')}
               </select>
-              <label>กำหนดวันส่งคืน</label>
+              <label>วันที่กำหนดส่งคืน</label>
               <input type="date" id="cRentDue" value="2026-12-20" required>
-              <button class="btn" type="submit">ส่งคำขอยืมอุปกรณ์</button>
+              <button class="btn" type="submit">ยืนยันการยืมอุปกรณ์</button>
             </form>
           </section>
         `;
       } else if (currentView === 'repair') {
         main.innerHTML = `
-          <section>
-            <h2>4.0 แจ้งซ่อมและซ่อมบำรุงอุปกรณ์กีฬา (DFD 4.1 - 4.2)</h2>
-            <form onsubmit="customerRepair(event)" style="max-width:500px;">
-              <label>ชื่ออุปกรณ์กีฬาที่ต้องการส่งซ่อม</label>
-              <input type="text" id="cRepItem" required placeholder="เช่น ไม้เทนนิส / จักรยานเสือหมอบ">
-              <label>อาการเสีย / รายละเอียดการซ่อม</label>
-              <textarea id="cRepIssue" rows="3" required placeholder="ระบุอาการเสีย..."></textarea>
-              <button class="btn" type="submit">ออกใบรับแจ้งซ่อม (บันทึกลง D5)</button>
+          <section class="panel">
+            <div class="section-header">
+              <h2>บริการแจ้งซ่อมและบำรุงรักษาอุปกรณ์กีฬา</h2>
+            </div>
+            <form onsubmit="customerRepair(event)" style="max-width:520px;">
+              <label>ชื่อรุ่น / ประเภทอุปกรณ์กีฬาที่ส่งซ่อม</label>
+              <input type="text" id="cRepItem" required placeholder="เช่น ไม้เทนนิส / ไม้แบดมินตัน / จักรยาน">
+              <label>รายละเอียดอาการเสียหรือบริการที่ต้องการ</label>
+              <textarea id="cRepIssue" rows="3" required placeholder="ระบุอาการเสีย เช่น ขึ้นเอ็นใหม่ 26 ปอนด์..."></textarea>
+              <button class="btn" type="submit">ส่งคำขอแจ้งซ่อม</button>
             </form>
           </section>
         `;
       } else if (currentView === 'status') {
         main.innerHTML = `
-          <section>
-            <h2>1.2 & 1.4 ติดตามสถานะการสั่งซื้อ การยืม-คืน และการซ่อม</h2>
-            <h3>รายการคำสั่งซื้อและใบเสร็จ (D3)</h3>
+          <section class="panel">
+            <div class="section-header">
+              <h2>ประวัติและติดตามสถานะรายการทั้งหมด</h2>
+            </div>
+            <h3 style="color:#22d3ee;">ประวัติการสั่งซื้อสินค้า</h3>
             <table>
-              <tr><th>เลขที่บิล</th><th>รายการ</th><th>ยอดชำระ</th><th>สถานะ</th></tr>
-              ${db.D3_orders.map(o => `<tr><td>${o.id}</td><td>${o.item}</td><td>${o.total.toLocaleString()} ฿</td><td><span class="badge badge-ok">${o.status}</span></td></tr>`).join('')}
+              <tr><th>เลขที่คำสั่งซื้อ</th><th>รายการสินค้า</th><th>ยอดชำระสุทธิ</th><th>สถานะ</th></tr>
+              ${db.D3_orders.map(o => `<tr><td>${o.id}</td><td>${o.item}</td><td>฿${o.total.toLocaleString()}</td><td><span class="badge badge-ok">${o.status}</span></td></tr>`).join('')}
             </table>
-            <h3 style="margin-top:20px;">รายการยืม-คืนอุปกรณ์ (D4)</h3>
+
+            <h3 style="color:#c4b5fd; margin-top:24px;">รายการเช่ายืมอุปกรณ์</h3>
             <table>
-              <tr><th>รหัสยืม</th><th>อุปกรณ์</th><th>กำหนดคืน</th><th>สถานะ</th></tr>
+              <tr><th>รหัสรายการ</th><th>อุปกรณ์</th><th>กำหนดส่งคืน</th><th>สถานะ</th></tr>
               ${db.D4_rentals.map(r => `<tr><td>${r.id}</td><td>${r.productName}</td><td>${r.dueDate}</td><td><span class="badge badge-warn">${r.status}</span></td></tr>`).join('')}
             </table>
-            <h3 style="margin-top:20px;">รายการแจ้งซ่อมบำรุง (D5)</h3>
+
+            <h3 style="color:#22d3ee; margin-top:24px;">รายการส่งซ่อมอุปกรณ์</h3>
             <table>
-              <tr><th>รหัสซ่อม</th><th>อุปกรณ์</th><th>ค่าซ่อมประเมิน</th><th>สถานะ</th></tr>
-              ${db.D5_repairs.map(r => `<tr><td>${r.id}</td><td>${r.item}</td><td>${r.cost} ฿</td><td><span class="badge badge-ok">${r.status}</span></td></tr>`).join('')}
+              <tr><th>รหัสงานซ่อม</th><th>อุปกรณ์</th><th>ค่าบริการประเมิน</th><th>สถานะ</th></tr>
+              ${db.D5_repairs.map(r => `<tr><td>${r.id}</td><td>${r.item}</td><td>฿${r.cost.toLocaleString()}</td><td><span class="badge badge-ok">${r.status}</span></td></tr>`).join('')}
             </table>
           </section>
         `;
       } else if (currentView === 'pos') {
         main.innerHTML = `
-          <section>
-            <h2>2.0 ระบบขายหน้าร้าน POS รับชำระเงิน และส่งมอบสินค้า (แคชเชียร์)</h2>
+          <section class="panel">
+            <div class="section-header">
+              <h2>ระบบขายหน้าร้าน (POS)</h2>
+            </div>
             <form onsubmit="posSell(event)" style="max-width:520px;">
               <label>ชื่อลูกค้า</label>
               <input type="text" id="posBuyer" value="ลูกค้าหน้าร้าน (Walk-in)" required>
-              <label>สแกนบาร์โค้ด / เลือกสินค้า (D2)</label>
+              <label>เลือกสินค้า</label>
               <select id="posProd">
-                ${db.D2_products.filter(p => p.stock > 0).map(p => `<option value="${p.id}">[${p.id}] ${p.name} - ${p.price.toLocaleString()} ฿ (เหลือ ${p.stock})</option>`).join('')}
+                ${db.D2_products.filter(p => p.stock > 0).map(p => `<option value="${p.id}">[${p.id}] ${p.name} — ฿${p.price.toLocaleString()} (เหลือ ${p.stock})</option>`).join('')}
               </select>
               <label>จำนวน</label>
               <input type="number" id="posQty" value="1" min="1" required>
-              <button class="btn" type="submit">รับชำระเงิน ออกใบเสร็จ และตัดสต็อก (D2, D3)</button>
+              <button class="btn" type="submit">บันทึกการขายและออกใบเสร็จ</button>
             </form>
-            <h3 style="margin-top:24px;">รายการขายล่าสุด (D3)</h3>
+            <h3 style="margin-top:24px; color:#22d3ee;">รายการขายล่าสุด</h3>
             <table>
               <tr><th>เลขที่บิล</th><th>ลูกค้า</th><th>รายการ</th><th>ยอดรวม</th><th>สถานะ</th></tr>
-              ${db.D3_orders.map(o => `<tr><td>${o.id}</td><td>${o.buyer}</td><td>${o.item}</td><td>${o.total.toLocaleString()} ฿</td><td>${o.status}</td></tr>`).join('')}
+              ${db.D3_orders.map(o => `<tr><td>${o.id}</td><td>${o.buyer}</td><td>${o.item}</td><td>฿${o.total.toLocaleString()}</td><td>${o.status}</td></tr>`).join('')}
             </table>
           </section>
         `;
       } else if (currentView === 'cashier_rent') {
         main.innerHTML = `
-          <section>
-            <h2>3.0 จัดการการยืม-คืนอุปกรณ์ และรับชำระค่าปรับ (แคชเชียร์)</h2>
+          <section class="panel">
+            <div class="section-header">
+              <h2>จัดการการยืม-คืนอุปกรณ์และค่าปรับ</h2>
+            </div>
             <table>
-              <tr><th>รหัสยืม</th><th>ผู้ยืม</th><th>อุปกรณ์</th><th>กำหนดคืน</th><th>สถานะ</th><th>ดำเนินการ</th></tr>
+              <tr><th>รหัสรายการ</th><th>ผู้ยืม</th><th>อุปกรณ์</th><th>กำหนดคืน</th><th>สถานะ</th><th>จัดการ</th></tr>
               ${db.D4_rentals.map(r => `
                 <tr>
                   <td>${r.id}</td><td>${r.borrower}</td><td>${r.productName}</td><td>${r.dueDate}</td><td>${r.status}</td>
                   <td>
                     ${r.status === 'กำลังยืม' ? `
                       <button class="btn" onclick="returnEquip('${r.id}', 0)">รับคืนปกติ</button>
-                      <button class="btn btn-danger" onclick="returnEquip('${r.id}', 200)">คืนล่าช้า (ปรับ 200฿)</button>
+                      <button class="btn btn-danger" onclick="returnEquip('${r.id}', 200)">คืนล่าช้า (ปรับ ฿200)</button>
                     ` : 'เสร็จสิ้น'}
                   </td>
                 </tr>
@@ -565,15 +859,17 @@
         `;
       } else if (currentView === 'cashier_repair') {
         main.innerHTML = `
-          <section>
-            <h2>4.1 & 4.4 รับแจ้งซ่อมหน้าร้าน และออกใบเสร็จค่าซ่อม (แคชเชียร์)</h2>
+          <section class="panel">
+            <div class="section-header">
+              <h2>รับชำระค่าบริการซ่อมบำรุง</h2>
+            </div>
             <table>
-              <tr><th>รหัสซ่อม</th><th>ลูกค้า</th><th>อุปกรณ์</th><th>ค่าซ่อม</th><th>สถานะ</th><th>ดำเนินการ</th></tr>
+              <tr><th>รหัสงานซ่อม</th><th>ลูกค้า</th><th>อุปกรณ์</th><th>ค่าบริการ</th><th>สถานะ</th><th>จัดการ</th></tr>
               ${db.D5_repairs.map(r => `
                 <tr>
-                  <td>${r.id}</td><td>${r.customer}</td><td>${r.item}</td><td>${r.cost} ฿</td><td>${r.status}</td>
+                  <td>${r.id}</td><td>${r.customer}</td><td>${r.item}</td><td>฿${r.cost.toLocaleString()}</td><td>${r.status}</td>
                   <td>
-                    ${r.status === 'ซ่อมเสร็จพร้อมชำระเงิน' ? `<button class="btn" onclick="finishRepairPay('${r.id}')">รับชำระ & ออกใบเสร็จ</button>` : '-'}
+                    ${r.status === 'ซ่อมเสร็จพร้อมชำระเงิน' ? `<button class="btn" onclick="finishRepairPay('${r.id}')">รับชำระเงิน</button>` : '-'}
                   </td>
                 </tr>
               `).join('')}
@@ -582,22 +878,24 @@
         `;
       } else if (currentView === 'stock') {
         main.innerHTML = `
-          <section>
-            <h2>5.0 จัดการสต็อกสินค้า รับสินค้าเข้า และแจ้งเตือนของใกล้หมด (เจ้าหน้าที่คลัง)</h2>
-            <form onsubmit="addNewStockItem(event)" class="grid-3">
+          <section class="panel">
+            <div class="section-header">
+              <h2>จัดการคลังสินค้าและสต็อก</h2>
+            </div>
+            <form onsubmit="addNewStockItem(event)" class="grid-4">
               <input type="text" id="newPName" placeholder="ชื่อสินค้าใหม่" required>
               <input type="number" id="newPPrice" placeholder="ราคาขาย (บาท)" required>
               <input type="number" id="newPStock" placeholder="จำนวนรับเข้า" required>
-              <button class="btn" type="submit">5.1 รับสินค้าเข้าคลัง (D2)</button>
+              <button class="btn" type="submit">เพิ่มสินค้าเข้าคลัง</button>
             </form>
-            <h3 style="margin-top:20px;">5.2 & 5.4 รายการสต็อกคงเหลือ (D2)</h3>
+            <h3 style="margin-top:20px; color:#22d3ee;">รายการสินค้าคงเหลือ</h3>
             <table>
-              <tr><th>รหัส</th><th>ชื่อสินค้า</th><th>ราคา</th><th>คงเหลือ</th><th>แจ้งเตือน</th><th>ปรับยอดตรวจนับ</th></tr>
+              <tr><th>รหัส</th><th>ชื่อสินค้า</th><th>ราคาขาย</th><th>คงเหลือ</th><th>สถานะสต็อก</th><th>เติมสต็อก</th></tr>
               ${db.D2_products.map(p => `
                 <tr>
-                  <td>${p.id}</td><td>${p.name}</td><td>${p.price.toLocaleString()} ฿</td><td><strong>${p.stock}</strong></td>
-                  <td>${p.stock <= p.minStock ? '<span class="badge badge-danger">ของใกล้หมด!</span>' : '<span class="badge badge-ok">ปกติ</span>'}</td>
-                  <td><button class="btn" onclick="adjustStock('${p.id}', 5)">+5 รับเพิ่ม</button></td>
+                  <td>${p.id}</td><td>${p.name}</td><td>฿${p.price.toLocaleString()}</td><td><strong>${p.stock}</strong></td>
+                  <td>${p.stock <= p.minStock ? '<span class="badge badge-danger">สินค้าใกล้หมด</span>' : '<span class="badge badge-ok">ปกติ</span>'}</td>
+                  <td><button class="btn" onclick="adjustStock('${p.id}', 5)">+5 ชิ้น</button></td>
                 </tr>
               `).join('')}
             </table>
@@ -605,15 +903,17 @@
         `;
       } else if (currentView === 'tech_repair') {
         main.innerHTML = `
-          <section>
-            <h2>4.2 & 4.3 ประเมินอาการเสียและบันทึกผลการซ่อมบำรุง (ช่างซ่อมบำรุง)</h2>
+          <section class="panel">
+            <div class="section-header">
+              <h2>ประเมินอาการเสียและอัปเดตงานซ่อม</h2>
+            </div>
             <table>
-              <tr><th>รหัสซ่อม</th><th>อุปกรณ์</th><th>อาการเสีย</th><th>ค่าประเมิน</th><th>สถานะ</th><th>อัปเดตงานซ่อม</th></tr>
+              <tr><th>รหัสงานซ่อม</th><th>อุปกรณ์</th><th>อาการเสีย</th><th>ค่าประเมิน</th><th>สถานะ</th><th>อัปเดต</th></tr>
               ${db.D5_repairs.map(r => `
                 <tr>
-                  <td>${r.id}</td><td>${r.item}</td><td>${r.issue}</td><td>${r.cost} ฿</td><td>${r.status}</td>
+                  <td>${r.id}</td><td>${r.item}</td><td>${r.issue}</td><td>฿${r.cost.toLocaleString()}</td><td>${r.status}</td>
                   <td>
-                    ${r.status === 'รอประเมินอาการเสีย' ? `<button class="btn" onclick="techUpdateRepair('${r.id}', 450, 'ซ่อมเสร็จพร้อมชำระเงิน')">ประเมิน 450฿ & บันทึกซ่อมเสร็จ</button>` : 'เรียบร้อย'}
+                    ${r.status === 'รอประเมินอาการเสีย' ? `<button class="btn" onclick="techUpdateRepair('${r.id}', 450, 'ซ่อมเสร็จพร้อมชำระเงิน')">ประเมิน ฿450 & ซ่อมเสร็จ</button>` : 'เรียบร้อย'}
                   </td>
                 </tr>
               `).join('')}
@@ -622,18 +922,20 @@
         `;
       } else if (currentView === 'promo') {
         main.innerHTML = `
-          <section>
-            <h2>6.0 จัดการโปรโมชันและสิทธิ์สมาชิก (ผู้จัดการร้าน / เจ้าของร้าน)</h2>
-            <form onsubmit="addPromo(event)" class="grid-3">
+          <section class="panel">
+            <div class="section-header">
+              <h2>จัดการโปรโมชันและโค้ดส่วนลด</h2>
+            </div>
+            <form onsubmit="addPromo(event)" class="grid-4">
               <input type="text" id="pCode" placeholder="โค้ดส่วนลด (เช่น WROK20)" required>
               <input type="text" id="pTitle" placeholder="ชื่อโปรโมชัน" required>
               <input type="number" id="pPct" placeholder="ส่วนลด (%)" min="1" max="90" required>
-              <button class="btn" type="submit">6.1 บันทึกโปรโมชันใหม่ (D6)</button>
+              <button class="btn" type="submit">สร้างโปรโมชัน</button>
             </form>
-            <h3 style="margin-top:20px;">รายการโปรโมชันในระบบ (D6)</h3>
+            <h3 style="margin-top:20px; color:#22d3ee;">โปรโมชันที่กำลังใช้งาน</h3>
             <table>
-              <tr><th>โค้ด</th><th>รายละเอียด</th><th>ส่วนลด</th><th>สถานะ</th></tr>
-              ${db.D6_promotions.map(p => `<tr><td><strong>${p.code}</strong></td><td>${p.title}</td><td>${p.percent}%</td><td><span class="badge badge-ok">ใช้งานอยู่</span></td></tr>`).join('')}
+              <tr><th>โค้ดส่วนลด</th><th>รายละเอียด</th><th>ส่วนลด</th><th>สถานะ</th></tr>
+              ${db.D6_promotions.map(p => `<tr><td><strong>${p.code}</strong></td><td>${p.title}</td><td>${p.percent}%</td><td><span class="badge badge-ok">เปิดใช้งาน</span></td></tr>`).join('')}
             </table>
           </section>
         `;
@@ -641,21 +943,25 @@
         const totalSales = db.D3_orders.reduce((s, o) => s + o.total, 0);
         const stockVal = db.D2_products.reduce((s, p) => s + (p.price * p.stock), 0);
         main.innerHTML = `
-          <section>
-            <h2>7.0 จัดทำรายงานผู้บริหารเรียลไทม์ (ดึงข้อมูลจาก D2, D3, D4, D5)</h2>
+          <section class="panel">
+            <div class="section-header">
+              <h2>รายงานสรุปยอดขายและภาพรวมร้านค้า</h2>
+            </div>
             <div class="grid-3">
               <div class="card-item">
-                <h3>7.1 รายงานยอดขายเรียลไทม์ (D3)</h3>
-                <p style="font-size:1.5rem; font-weight:bold; color:#22d3ee;">${totalSales.toLocaleString()} บาท</p>
-                <p>จากทั้งหมด ${db.D3_orders.length} คำสั่งซื้อ</p>
+                <h3 style="margin-top:0; color:#94a3b8;">ยอดขายรวมทั้งหมด</h3>
+                <p style="font-size:1.6rem; font-weight:800; color:#22d3ee; margin:8px 0;">฿${totalSales.toLocaleString()}</p>
+                <p style="margin:0; font-size:0.85rem; color:#cbd5e1;">จากทั้งหมด ${db.D3_orders.length} คำสั่งซื้อ</p>
               </div>
               <div class="card-item">
-                <h3>7.2 รายงานยืม-คืนและซ่อม (D4/D5)</h3>
-                <p style="font-size:1.5rem; font-weight:bold; color:#c4b5fd;">ยืม ${db.D4_rentals.length} | ซ่อม ${db.D5_repairs.length}</p>
+                <h3 style="margin-top:0; color:#94a3b8;">งานบริการยืม-คืนและซ่อม</h3>
+                <p style="font-size:1.6rem; font-weight:800; color:#c4b5fd; margin:8px 0;">ยืม ${db.D4_rentals.length} | ซ่อม ${db.D5_repairs.length}</p>
+                <p style="margin:0; font-size:0.85rem; color:#cbd5e1;">รายการในระบบทั้งหมด</p>
               </div>
               <div class="card-item">
-                <h3>7.3 มูลค่าสต็อกคงเหลือ (D2)</h3>
-                <p style="font-size:1.5rem; font-weight:bold; color:#22d3ee;">${stockVal.toLocaleString()} บาท</p>
+                <h3 style="margin-top:0; color:#94a3b8;">มูลค่าสินค้าคงคลัง</h3>
+                <p style="font-size:1.6rem; font-weight:800; color:#22d3ee; margin:8px 0;">฿${stockVal.toLocaleString()}</p>
+                <p style="margin:0; font-size:0.85rem; color:#cbd5e1;">ประเมินจากราคาจำหน่าย</p>
               </div>
             </div>
           </section>
@@ -663,9 +969,6 @@
       }
     }
 
-    // =========================================================================
-    // 3. ฟังก์ชันจัดการข้อมูลตาม DFD Processes
-    // =========================================================================
     function customerBuy(e) {
       e.preventDefault();
       const prod = db.D2_products.find(p => p.id === document.getElementById('cBuyProd').value);
@@ -685,11 +988,11 @@
         item: `${prod.name} (x${qty})`,
         total,
         method,
-        status: 'ชำระเงินและออกใบเสร็จแล้ว',
+        status: 'ชำระเงินสำเร็จ',
         date: '2026-12-15'
       });
       saveDB();
-      alert(`ชำระเงินสำเร็จ ยอดสุทธิ ${total.toLocaleString()} บาท ออกใบเสร็จเรียบร้อยแล้ว!`);
+      alert(`สั่งซื้อและชำระเงินสำเร็จ ยอดสุทธิ ฿${total.toLocaleString()}`);
       switchTab('status');
     }
 
@@ -708,7 +1011,7 @@
         status: 'กำลังยืม'
       });
       saveDB();
-      alert('อนุมัติคำขอยืมอุปกรณ์เรียบร้อยแล้ว!');
+      alert('ทำรายการยืมอุปกรณ์เรียบร้อยแล้ว');
       switchTab('status');
     }
 
@@ -723,7 +1026,7 @@
         status: 'รอประเมินอาการเสีย'
       });
       saveDB();
-      alert('ส่งใบแจ้งซ่อมเรียบร้อยแล้ว!');
+      alert('ส่งข้อมูลแจ้งซ่อมเรียบร้อยแล้ว');
       switchTab('status');
     }
 
@@ -731,7 +1034,7 @@
       e.preventDefault();
       const prod = db.D2_products.find(p => p.id === document.getElementById('posProd').value);
       const qty = parseInt(document.getElementById('posQty').value);
-      if (prod.stock < qty) return alert('สต็อกไม่พอ');
+      if (prod.stock < qty) return alert('สินค้าคงเหลือไม่เพียงพอ');
       prod.stock -= qty;
       db.D3_orders.push({
         id: 'ORD-' + (1001 + db.D3_orders.length),
@@ -743,26 +1046,26 @@
         date: '2026-12-15'
       });
       saveDB();
-      alert('บันทึกการขายและออกใบเสร็จหน้าร้านเรียบร้อยแล้ว');
+      alert('บันทึกการขายเรียบร้อยแล้ว');
       renderPage();
     }
 
     function returnEquip(rentId, fine) {
       const r = db.D4_rentals.find(item => item.id === rentId);
       r.fine = fine;
-      r.status = fine > 0 ? `คืนแล้ว (ชำระค่าปรับ ${fine}฿)` : 'คืนแล้ว (ปกติ)';
+      r.status = fine > 0 ? `คืนแล้ว (ค่าปรับ ฿${fine})` : 'คืนแล้ว (ปกติ)';
       const p = db.D2_products.find(item => item.id === r.productId);
       if (p) p.stock += 1;
       saveDB();
-      alert('บันทึกการคืนอุปกรณ์เรียบร้อยแล้ว');
+      alert('บันทึกการรับคืนเรียบร้อยแล้ว');
       renderPage();
     }
 
     function finishRepairPay(repId) {
       const r = db.D5_repairs.find(item => item.id === repId);
-      r.status = 'ชำระค่าซ่อมและออกใบเสร็จแล้ว';
+      r.status = 'ชำระค่าบริการเรียบร้อย';
       saveDB();
-      alert('รับชำระค่าซ่อมและออกใบเสร็จเรียบร้อยแล้ว');
+      alert('รับชำระค่าบริการเรียบร้อยแล้ว');
       renderPage();
     }
 
@@ -770,8 +1073,9 @@
       e.preventDefault();
       db.D2_products.push({
         id: 'P00' + (db.D2_products.length + 1),
+        icon: '🏅',
         name: document.getElementById('newPName').value,
-        category: 'ทั่วไป',
+        category: 'อุปกรณ์กีฬา',
         price: parseInt(document.getElementById('newPPrice').value),
         stock: parseInt(document.getElementById('newPStock').value),
         minStock: 5,
@@ -779,7 +1083,7 @@
         rentRate: 0
       });
       saveDB();
-      alert('รับสินค้าเข้าคลัง D2 เรียบร้อยแล้ว');
+      alert('เพิ่มสินค้าเข้าคลังเรียบร้อยแล้ว');
       renderPage();
     }
 
@@ -795,7 +1099,7 @@
       r.cost = cost;
       r.status = status;
       saveDB();
-      alert('บันทึกผลการประเมินและซ่อมบำรุงเรียบร้อยแล้ว');
+      alert('อัปเดตสถานะงานซ่อมเรียบร้อยแล้ว');
       renderPage();
     }
 
@@ -808,7 +1112,7 @@
         active: true
       });
       saveDB();
-      alert('บันทึกโปรโมชันใหม่ลง D6 เรียบร้อยแล้ว');
+      alert('สร้างโปรโมชันเรียบร้อยแล้ว');
       renderPage();
     }
 
